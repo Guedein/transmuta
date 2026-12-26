@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "transmuta:catalytic_lens",
+  "key": {
+    "D": "transmuta:destruction_catalyst",
+    "H": "transmuta:hyperkinetic_lens",
+    "M": "transmuta:dark_matter"
+  },
+  "pattern": [
+    "MMM",
+    "HMD",
+    "MMM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:catalytic_lens"
+  }
+}

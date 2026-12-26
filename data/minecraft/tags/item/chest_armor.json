@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dm_chestplate",
+    "transmuta:rm_chestplate",
+    "transmuta:gem_chestplate"
+  ]
+}

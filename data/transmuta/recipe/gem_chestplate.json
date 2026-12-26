@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:rm_chestplate",
+    "transmuta:volcanite_amulet",
+    "transmuta:body_stone",
+    "transmuta:klein_star_omega"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gem_chestplate"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:philosophers_stone",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:aeternalis_fuel"
+  }
+}

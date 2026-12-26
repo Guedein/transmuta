@@ -1,0 +1,8 @@
+{
+  "template": "minecraft:wall_torch",
+  "properties": {
+    "light": 14,
+    "sounds": "minecraft:stone"
+  },
+  "item": false
+}

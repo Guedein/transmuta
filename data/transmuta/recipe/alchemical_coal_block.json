@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:alchemical_coal_block"
+  }
+}

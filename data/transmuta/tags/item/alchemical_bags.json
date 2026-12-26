@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:white_alchemical_bag",
+    "transmuta:orange_alchemical_bag",
+    "transmuta:magenta_alchemical_bag",
+    "transmuta:light_blue_alchemical_bag",
+    "transmuta:yellow_alchemical_bag",
+    "transmuta:lime_alchemical_bag",
+    "transmuta:pink_alchemical_bag",
+    "transmuta:gray_alchemical_bag",
+    "transmuta:light_gray_alchemical_bag",
+    "transmuta:cyan_alchemical_bag",
+    "transmuta:purple_alchemical_bag",
+    "transmuta:blue_alchemical_bag",
+    "transmuta:brown_alchemical_bag",
+    "transmuta:green_alchemical_bag",
+    "transmuta:red_alchemical_bag",
+    "transmuta:black_alchemical_bag"
+  ]
+}

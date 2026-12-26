@@ -1,0 +1,19 @@
+{
+  "values": [
+    "minecraft:charcoal",
+    "minecraft:redstone",
+    "minecraft:redstone_block",
+    "minecraft:coal",
+    "minecraft:coal_block",
+    "minecraft:gunpowder",
+    "minecraft:glowstone_dust",
+    "minecraft:blaze_powder",
+    "minecraft:glowstone",
+    "transmuta:alchemical_coal",
+    "transmuta:alchemical_coal_block",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel_block",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel_block"
+  ]
+}

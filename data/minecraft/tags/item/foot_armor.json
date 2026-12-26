@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dm_boots",
+    "transmuta:rm_boots",
+    "transmuta:gem_boots"
+  ]
+}

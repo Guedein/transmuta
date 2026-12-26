@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "transmuta:dark_matter",
+    "P": "transmuta:dm_pick",
+    "R": "transmuta:red_matter"
+  },
+  "pattern": [
+    "RRR",
+    " P ",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_pick"
+  }
+}

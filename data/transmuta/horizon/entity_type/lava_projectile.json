@@ -1,0 +1,5 @@
+{
+  "template": "minecraft:snowball",
+  "item": "transmuta:lava_orb",
+  "damage": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "transmuta:dark_matter"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "transmuta:dark_matter"
+      }
+    ]
+  }
+}

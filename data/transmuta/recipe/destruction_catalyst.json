@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "minecraft:flint_and_steel",
+    "M": "transmuta:mobius_fuel",
+    "N": "transmuta:nova_catalyst"
+  },
+  "pattern": [
+    "NMN",
+    "MFM",
+    "NMN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:destruction_catalyst"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_alchemical_coal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:philosophers_stone"
+          },
+          {
+            "items": "transmuta:alchemical_coal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:mobius_fuel"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_alchemical_coal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:mobius_fuel"
+    ]
+  }
+}

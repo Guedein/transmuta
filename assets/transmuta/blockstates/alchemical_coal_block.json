@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/alchemical_coal_block"
+    }
+  }
+}

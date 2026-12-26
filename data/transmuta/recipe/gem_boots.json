@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:rm_boots",
+    "transmuta:swiftwolf_rending_gale",
+    "transmuta:swiftwolf_rending_gale",
+    "transmuta:klein_star_omega"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gem_boots"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_alchemical_bag": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#transmuta:alchemical_bags"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:conversions/dye_bag_brown"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_alchemical_bag"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:conversions/dye_bag_brown"
+    ]
+  }
+}

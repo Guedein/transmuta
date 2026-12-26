@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:rm_helmet",
+    "transmuta:evertide_amulet",
+    "transmuta:soul_stone",
+    "transmuta:klein_star_omega"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gem_helmet"
+  }
+}

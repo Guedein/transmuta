@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dark_matter_block",
+    "transmuta:red_matter_block",
+    "transmuta:dm_furnace",
+    "transmuta:rm_furnace",
+    "transmuta:dm_pedestal"
+  ]
+}

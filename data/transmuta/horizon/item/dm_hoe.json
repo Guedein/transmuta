@@ -1,0 +1,43 @@
+{
+  "template": "minecraft:netherite_hoe",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:unbreakable": {},
+    "!minecraft:repairable": {},
+    "!minecraft:enchantable": {},
+    "minecraft:damage_resistant": {
+      "types": "#minecraft:is_fire"
+    },
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": "#transmuta:incorrect_for_dark_matter_tool",
+          "correct_for_drops": false
+        },
+        {
+          "blocks": "#minecraft:mineable/hoe",
+          "correct_for_drops": true,
+          "speed": 14.0
+        }
+      ],
+      "default_mining_speed": 1.0,
+      "damage_per_block": 0
+    },
+    "minecraft:attribute_modifiers": [
+      {
+        "type": "minecraft:attack_damage",
+        "id": "minecraft:base_attack_damage",
+        "amount": 0.0,
+        "operation": "add_value",
+        "slot": "mainhand"
+      },
+      {
+        "type": "minecraft:attack_speed",
+        "id": "minecraft:base_attack_speed",
+        "amount": 0.0,
+        "operation": "add_value",
+        "slot": "mainhand"
+      }
+    ]
+  }
+}

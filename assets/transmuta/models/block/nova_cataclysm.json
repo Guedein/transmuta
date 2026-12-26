@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "transmuta:block/nova_cataclysm_side",
+    "top": "transmuta:block/nova_top",
+    "bottom": "transmuta:block/nova_top"
+  }
+}

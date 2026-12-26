@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "transmuta:dark_matter",
+    "R": "transmuta:red_matter",
+    "S": "transmuta:dm_shovel"
+  },
+  "pattern": [
+    "R",
+    "S",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_shovel"
+  }
+}

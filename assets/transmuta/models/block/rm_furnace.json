@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "transmuta:block/rm_furnace",
+    "side": "transmuta:block/red_matter_block",
+    "top": "transmuta:block/red_matter_block"
+  }
+}

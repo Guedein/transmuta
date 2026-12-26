@@ -1,0 +1,9 @@
+{
+  "template": "minecraft:torch",
+  "wall_block": "transmuta:wall_interdiction_torch",
+  "properties": {
+    "light": 14,
+    "sounds": "minecraft:stone"
+  },
+  "item": true
+}

@@ -1,0 +1,5 @@
+{
+  "template": "minecraft:snowball",
+  "item": "transmuta:lens_orb",
+  "damage": 0.0
+}

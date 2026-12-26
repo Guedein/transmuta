@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "group": "transmuta:tome",
+  "key": {
+    "B": "minecraft:book",
+    "H": "transmuta:high_covalence_dust",
+    "K": "transmuta:klein_star_omega",
+    "L": "transmuta:low_covalence_dust",
+    "M": "transmuta:medium_covalence_dust"
+  },
+  "pattern": [
+    "HML",
+    "KBK",
+    "LMH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:tome"
+  }
+}

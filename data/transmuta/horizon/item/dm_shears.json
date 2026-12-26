@@ -1,0 +1,39 @@
+{
+  "template": "minecraft:shears",
+  "max_stack_size": 1,
+  "components": {
+    "minecraft:unbreakable": {},
+    "!minecraft:repairable": {},
+    "!minecraft:enchantable": {},
+    "minecraft:damage_resistant": {
+      "types": "#minecraft:is_fire"
+    },
+    "minecraft:tool": {
+      "rules": [
+        {
+          "blocks": "#transmuta:mineable/shears",
+          "correct_for_drops": true,
+          "speed": 14.0
+        },
+        {
+          "blocks": "#minecraft:leaves",
+          "speed": 15.0
+        },
+        {
+          "blocks": "#minecraft:wool",
+          "speed": 5.0
+        },
+        {
+          "blocks": "minecraft:vine",
+          "speed": 2.0
+        },
+        {
+          "blocks": "minecraft:glow_lichen",
+          "speed": 2.0
+        }
+      ],
+      "default_mining_speed": 1.0,
+      "damage_per_block": 0
+    }
+  }
+}

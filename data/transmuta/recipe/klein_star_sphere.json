@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:klein_star_vier",
+    "transmuta:klein_star_vier",
+    "transmuta:klein_star_vier",
+    "transmuta:klein_star_vier"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:klein_star_sphere"
+  }
+}

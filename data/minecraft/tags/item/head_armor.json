@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dm_helmet",
+    "transmuta:rm_helmet",
+    "transmuta:gem_helmet"
+  ]
+}

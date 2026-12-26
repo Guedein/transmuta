@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "1": "transmuta:rm_hammer",
+    "2": "transmuta:rm_pick",
+    "3": "transmuta:rm_shovel",
+    "R": "transmuta:red_matter"
+  },
+  "pattern": [
+    "123",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_morning_star"
+  }
+}

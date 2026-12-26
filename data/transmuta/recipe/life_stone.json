@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:body_stone",
+    "transmuta:soul_stone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:life_stone"
+  }
+}

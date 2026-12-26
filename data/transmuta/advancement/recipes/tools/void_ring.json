@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_band": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:black_hole_band"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_gem": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:gem_of_eternal_density"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_matter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:dark_matter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:void_ring"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_matter",
+      "has_band",
+      "has_gem"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:void_ring"
+    ]
+  }
+}

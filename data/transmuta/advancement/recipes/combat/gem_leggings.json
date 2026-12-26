@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:rm_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:gem_leggings"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_leggings"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:gem_leggings"
+    ]
+  }
+}

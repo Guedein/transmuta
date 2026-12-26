@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "transmuta:dm_helmet",
+    "M": "transmuta:red_matter"
+  },
+  "pattern": [
+    "MMM",
+    "MDM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_helmet"
+  }
+}

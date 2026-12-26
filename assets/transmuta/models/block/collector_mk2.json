@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "top": "transmuta:block/collector_mk2_top",
+    "side": "transmuta:block/collector_side",
+    "front": "transmuta:block/collector_front",
+    "bottom": "transmuta:block/collector_side"
+  }
+}

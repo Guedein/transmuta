@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:mineable/katar",
+      "required": false
+    },
+    "#minecraft:mineable/axe",
+    "#minecraft:mineable/hoe",
+    "#transmuta:mineable/shears",
+    "#transmuta:mineable/sword",
+    "minecraft:cobweb"
+  ]
+}

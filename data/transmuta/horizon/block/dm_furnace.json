@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:furnace",
+  "properties": {
+    "hardness": 1000000.0,
+    "explosion_resistance": 3000000.0,
+    "requires_tool": true,
+    "light": 14,
+    "sounds": "minecraft:stone"
+  },
+  "components": {
+    "minecraft:damage_resistant": {
+      "types": "#minecraft:is_fire"
+    }
+  },
+  "item": true
+}

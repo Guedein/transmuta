@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "1": "transmuta:rm_shears",
+    "2": "transmuta:rm_axe",
+    "3": "transmuta:rm_sword",
+    "4": "transmuta:rm_hoe",
+    "R": "transmuta:red_matter"
+  },
+  "pattern": [
+    "123",
+    "4RR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_katar"
+  }
+}

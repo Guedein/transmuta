@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:rm_leggings",
+    "transmuta:black_hole_band",
+    "transmuta:watch_of_flowing_time",
+    "transmuta:klein_star_omega"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gem_leggings"
+  }
+}

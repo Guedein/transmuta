@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:red_matter",
+  "key": {
+    "A": "transmuta:aeternalis_fuel",
+    "D": "transmuta:dark_matter"
+  },
+  "pattern": [
+    "AAA",
+    "DDD",
+    "AAA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:red_matter"
+  }
+}

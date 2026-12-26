@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/mobius_fuel_block"
+    }
+  }
+}

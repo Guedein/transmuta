@@ -1,0 +1,20 @@
+Transmuta is an unofficial port, to Horizon, of ProjectE 1.1.0 (Minecraft 1.21.1, NeoForge).
+
+Original authors: SinKillerJ, pupnewfster, MaPePeR and the ProjectE team (Copyright (c) 2020 Sin Tachikawa)
+Original project: https://github.com/sinkillerj/ProjectE
+Original licence: MIT, reproduced unchanged in LICENSE
+
+ProjectE is itself a remake of Equivalent Exchange 2 by x3n0ph0b3, where these ideas come from.
+
+What comes from ProjectE, under its licence:
+- its behaviour: the rules in src/ were written in Rust from ProjectE's Java code, which was read for it;
+- its data: data/transmuta/custom_conversions/defaults.json and metals.json, the files of
+  data/transmuta/world_transmutations, the recipes, their advancements, the tags and the loot tables, with the
+  namespace renamed to transmuta and changes where Horizon needs them;
+- the English texts of its items, blocks, messages and settings in assets/transmuta/lang/en_us.json.
+
+No textures, sounds or music of ProjectE or of Equivalent Exchange 2 are included. The pictures were made for
+this mod, most of them with an image AI and then reworked; the sounds played are the game's own.
+
+The original authors did not make this mod, do not endorse it and do not support it. Report its problems where you got
+it from, never to ProjectE.

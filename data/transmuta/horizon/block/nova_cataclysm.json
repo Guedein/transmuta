@@ -1,0 +1,12 @@
+{
+  "template": "minecraft:dirt",
+  "properties": {
+    "hardness": 0.0,
+    "explosion_resistance": 0.0,
+    "requires_tool": false,
+    "map_color": 4,
+    "ignited_by_lava": true,
+    "sounds": "minecraft:tnt"
+  },
+  "item": true
+}

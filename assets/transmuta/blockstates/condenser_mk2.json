@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "transmuta:block/condenser_mk2_open"
+      }
+    }
+  ]
+}

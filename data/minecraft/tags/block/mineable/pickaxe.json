@@ -1,0 +1,22 @@
+{
+  "values": [
+    "transmuta:transmutation_table",
+    "transmuta:alchemical_chest",
+    "transmuta:condenser_mk1",
+    "transmuta:condenser_mk2",
+    "transmuta:collector_mk1",
+    "transmuta:collector_mk2",
+    "transmuta:collector_mk3",
+    "transmuta:relay_mk1",
+    "transmuta:relay_mk2",
+    "transmuta:relay_mk3",
+    "transmuta:alchemical_coal_block",
+    "transmuta:mobius_fuel_block",
+    "transmuta:aeternalis_fuel_block",
+    "transmuta:dark_matter_block",
+    "transmuta:red_matter_block",
+    "transmuta:dm_furnace",
+    "transmuta:rm_furnace",
+    "transmuta:dm_pedestal"
+  ]
+}

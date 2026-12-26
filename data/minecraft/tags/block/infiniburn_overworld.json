@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:alchemical_coal_block",
+    "transmuta:mobius_fuel_block",
+    "transmuta:aeternalis_fuel_block"
+  ]
+}

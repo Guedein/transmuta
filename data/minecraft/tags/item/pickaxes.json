@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dm_pick",
+    "transmuta:rm_pick"
+  ]
+}

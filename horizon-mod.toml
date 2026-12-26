@@ -1,0 +1,16 @@
+id = "transmuta"
+name = "Transmuta"
+version = "1.0.0"
+description = "Alchemy for Horizon: turn items into EMC and EMC into items, with a transmutation table, energy collectors and condensers, matter tools and armour, rings, amulets and alchemical bags."
+authors = ["Guedein"]
+license = "MIT"
+credits = "Unofficial, and not made, endorsed or supported by the ProjectE team. Ported from the MIT-licensed code of ProjectE (Copyright (c) 2020 Sin Tachikawa; SinKillerJ, pupnewfster, MaPePeR and contributors), itself a remake of Equivalent Exchange 2 by x3n0ph0b3. No art or sounds of either are included."
+api = "0.2"
+side = "both"
+# registries: "May add blocks, items, mob effects and entity types to your worlds".
+capabilities = ["registries"]
+ported_from = { id = "projecte", version = "1.1.0", license = "MIT", url = "https://github.com/sinkillerj/ProjectE" }
+
+[wasm]
+sha512 = "db66fc92d4d2131638cd97b30789bd67fafa1be0a85acd1bd56a5acd92e790cd42d311a2b902d94c0ac35eac9eacde0d6f2fe8064bdf1dc99adcb3cbe276c0a0"
+toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

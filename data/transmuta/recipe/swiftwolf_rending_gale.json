@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "transmuta:dark_matter",
+    "F": "#c:feathers",
+    "I": "transmuta:iron_band"
+  },
+  "pattern": [
+    "DFD",
+    "FIF",
+    "DFD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:swiftwolf_rending_gale"
+  }
+}

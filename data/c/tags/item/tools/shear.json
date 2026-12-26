@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:dm_shears",
+    "transmuta:rm_shears",
+    "transmuta:rm_katar"
+  ]
+}

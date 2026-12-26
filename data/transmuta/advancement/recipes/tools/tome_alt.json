@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_covalence_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#transmuta:covalence_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:tome_alt"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_covalence_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:tome_alt"
+    ]
+  }
+}

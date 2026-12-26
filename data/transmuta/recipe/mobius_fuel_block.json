@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel",
+    "transmuta:mobius_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:mobius_fuel_block"
+  }
+}

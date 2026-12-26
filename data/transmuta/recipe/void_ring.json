@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:black_hole_band",
+    "transmuta:gem_of_eternal_density",
+    "transmuta:red_matter",
+    "transmuta:red_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:void_ring"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "transmuta:item/tools/dm_shears"
+  }
+}

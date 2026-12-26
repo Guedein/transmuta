@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "transmuta:block/alchemical_chest_open"
+      }
+    }
+  ]
+}

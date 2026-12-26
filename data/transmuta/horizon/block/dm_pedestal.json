@@ -1,0 +1,44 @@
+{
+  "template": "minecraft:heavy_core",
+  "properties": {
+    "hardness": 1000000.0,
+    "explosion_resistance": 3000000.0,
+    "requires_tool": true,
+    "light": 12,
+    "sounds": "minecraft:stone"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.1875,
+        0.0,
+        0.1875,
+        0.8125,
+        0.125,
+        0.8125
+      ],
+      [
+        0.375,
+        0.125,
+        0.375,
+        0.625,
+        0.5625,
+        0.625
+      ],
+      [
+        0.3125,
+        0.5625,
+        0.3125,
+        0.6875,
+        0.625,
+        0.6875
+      ]
+    ]
+  },
+  "components": {
+    "minecraft:damage_resistant": {
+      "types": "#minecraft:is_fire"
+    }
+  },
+  "item": true
+}

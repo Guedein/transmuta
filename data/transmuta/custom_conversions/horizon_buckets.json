@@ -1,0 +1,60 @@
+{
+  "comment": "Written for the Horizon port: a filled bucket is an empty bucket plus 1000 units of its fluid, whose values come from defaults.json.",
+  "groups": {
+    "filled_buckets": {
+      "conversions": [
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "minecraft:bucket"
+            },
+            {
+              "type": "transmuta:fluid",
+              "amount": 1000,
+              "tag": "minecraft:water"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:water_bucket"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "minecraft:bucket"
+            },
+            {
+              "type": "transmuta:fluid",
+              "amount": 1000,
+              "tag": "minecraft:lava"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:lava_bucket"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "minecraft:bucket"
+            },
+            {
+              "type": "transmuta:fluid",
+              "amount": 1000,
+              "tag": "c:milk"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:milk_bucket"
+          }
+        }
+      ]
+    }
+  }
+}

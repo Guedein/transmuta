@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "transmuta:dm_leggings",
+    "M": "transmuta:red_matter"
+  },
+  "pattern": [
+    "MMM",
+    "MDM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_leggings"
+  }
+}

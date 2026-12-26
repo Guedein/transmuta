@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "transmuta:alchemical_chest",
+    "C": "transmuta:high_covalence_dust",
+    "W": "minecraft:light_gray_wool"
+  },
+  "pattern": [
+    "CCC",
+    "WAW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:light_gray_alchemical_bag"
+  }
+}

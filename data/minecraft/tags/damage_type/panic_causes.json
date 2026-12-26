@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "transmuta:player_attack",
+      "required": false
+    }
+  ]
+}

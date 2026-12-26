@@ -1,0 +1,38 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_covalence_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:low_covalence_dust"
+          },
+          {
+            "items": "transmuta:medium_covalence_dust"
+          },
+          {
+            "items": "transmuta:high_covalence_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:alchemical_chest"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_covalence_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:alchemical_chest"
+    ]
+  }
+}

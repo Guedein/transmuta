@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "#transmuta:alchemical_bags",
+    "#c:dyes/magenta"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magenta_alchemical_bag"
+  }
+}

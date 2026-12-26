@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel",
+    "transmuta:aeternalis_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:aeternalis_fuel_block"
+  }
+}

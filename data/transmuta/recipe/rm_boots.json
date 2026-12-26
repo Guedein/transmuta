@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": "transmuta:dm_boots",
+    "M": "transmuta:red_matter"
+  },
+  "pattern": [
+    "MDM",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:rm_boots"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#c:mineable/morning_star",
+      "required": false
+    },
+    "#transmuta:mineable/hammer",
+    "#minecraft:mineable/shovel"
+  ]
+}
