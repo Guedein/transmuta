@@ -4,7 +4,7 @@
 
 [English](README.md) | **Français**
 
-**De l’alchimie pour [Horizon](https://github.com/horizon-rust/horizon) (Minecraft Java 26.3).** Change tes objets en
+**De l’alchimie pour [Horizon](https://github.com/horizon-rust/horizon) (Minecraft Java 26.4.1).** Change tes objets en
 EMC, puis l’EMC en objets que tu as appris.
 
 Transmuta est un portage non officiel du code sous licence MIT de [ProjectE](https://github.com/sinkillerj/ProjectE)

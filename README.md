@@ -4,7 +4,7 @@
 
 **English** | [Français](LISEZMOI.md)
 
-**Alchemy for [Horizon](https://github.com/horizon-rust/horizon) (Minecraft Java 26.3).** Turn items into EMC, and EMC
+**Alchemy for [Horizon](https://github.com/horizon-rust/horizon) (Minecraft Java 26.4.1).** Turn items into EMC, and EMC
 into the items you have learned.
 
 Transmuta is an unofficial port of the MIT-licensed code of [ProjectE](https://github.com/sinkillerj/ProjectE)
