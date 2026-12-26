@@ -2,6 +2,8 @@
 
 <img src="icon.png" alt="A crucible of gold turns stone into diamond" width="160">
 
+**English** | [Français](LISEZMOI.md)
+
 **Alchemy for [Horizon](https://github.com/horizon-rust/horizon) (Minecraft Java 26.3).** Turn items into EMC, and EMC
 into the items you have learned.
 
