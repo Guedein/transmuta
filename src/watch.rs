@@ -6,6 +6,7 @@ use std::sync::{Mutex, OnceLock};
 
 use mod_api::*;
 
+use super::flow::{self, Place};
 use super::nature::{self, Cells};
 use super::powers::{self, WATCH};
 use super::rings::{self, OFF_HAND};
@@ -22,9 +23,10 @@ const AGINGS: usize = 4096;
 static ITEM: OnceLock<ItemKey> = OnceLock::new();
 static CLICKS: Mutex<Vec<(u128, Hand)>> = Mutex::new(Vec::new());
 /// The ticks the mod's own machines gain at their next one.
-static BONUS: Mutex<Option<HashMap<[i32; 3], u32>>> = Mutex::new(None);
+static BONUS: Mutex<Option<Bonus>> = Mutex::new(None);
 /// Those a pedestal gives them: it works among them, too late for this tick.
-static NEXT: Mutex<Option<HashMap<[i32; 3], u32>>> = Mutex::new(None);
+static NEXT: Mutex<Option<Bonus>> = Mutex::new(None);
+type Bonus = HashMap<Place, u32>;
 /// Whether each kind of block changes by itself.
 static AGES: Mutex<Option<HashMap<BlockState, bool>>> = Mutex::new(None);
 static FIELDS: Mutex<BTreeMap<u128, Field>> = Mutex::new(BTreeMap::new());
@@ -103,12 +105,12 @@ pub fn forget_all() {
     }
 }
 
-/// The ticks the machine at `pos` gains now.
-pub fn bonus(pos: [i32; 3]) -> u32 {
+/// The ticks the machine at `place` gains now.
+pub fn bonus(place: Place) -> u32 {
     BONUS
         .lock()
         .ok()
-        .and_then(|bonus| bonus.as_ref()?.get(&pos).copied())
+        .and_then(|bonus| bonus.as_ref()?.get(&place).copied())
         .unwrap_or(0)
 }
 
@@ -242,12 +244,25 @@ fn turn(host: &mut dyn ServerHost, level: LevelRef, course: Course, charge: u8) 
     }
 }
 
+fn add(gains: &Mutex<Option<Bonus>>, place: Place, ticks: u32) {
+    if let Ok(mut bonus) = gains.lock() {
+        let bonus = bonus.get_or_insert_with(HashMap::new);
+        *bonus.entry(place).or_insert(0) += ticks;
+    }
+}
+
+/// For the tests: a watch gives the machine at `place` so many ticks more.
+#[cfg(test)]
+pub fn hurry(place: Place, ticks: u32) {
+    add(&BONUS, place, ticks);
+}
+
 fn hurry_machines(
     host: &mut dyn ServerHost,
     level: LevelRef,
     near: [[f64; 3]; 2],
     ticks: u32,
-    gains: &Mutex<Option<HashMap<[i32; 3], u32>>>,
+    gains: &Mutex<Option<Bonus>>,
 ) {
     let cells = Cells::of(near);
     let end = cells.max.map(|v| v + 1);
@@ -256,12 +271,7 @@ fn hurry_machines(
         .unwrap_or_default()
     {
         if found.id.starts_with(NS) {
-            if let Ok(mut bonus) = gains.lock() {
-                *bonus
-                    .get_or_insert_with(HashMap::new)
-                    .entry(found.pos)
-                    .or_insert(0) += ticks;
-            }
+            add(gains, flow::there(level, found.pos), ticks);
             continue;
         }
         if !time::hurried(&found.id) || level.should_tick_blocks_at(&*host, found.pos) != Some(true)

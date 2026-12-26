@@ -119,11 +119,11 @@ pub fn fuel_chain(fuels: &[String], value: impl Fn(&str) -> Option<u64>) -> Vec<
     chain
 }
 
-/// The fuel after `id` and what the step costs, unless `id` is the last or not a fuel.
-pub fn next_fuel<'a>(chain: &'a [(String, u64)], id: &str) -> Option<(&'a str, u64)> {
-    let i = chain.iter().position(|(fuel, _)| fuel == id)?;
+/// The fuel after `fuel` and what the step costs, unless it is the last or not a fuel.
+pub fn next_fuel<T: Copy + PartialEq>(chain: &[(T, u64)], fuel: T) -> Option<(T, u64)> {
+    let i = chain.iter().position(|(other, _)| *other == fuel)?;
     let (next, value) = chain.get(i + 1)?;
-    Some((next.as_str(), value - chain[i].1))
+    Some((*next, value - chain[i].1))
 }
 
 /// What each neighbour with `rooms` gets of `emc`: as much for all those that take some, and no
@@ -182,6 +182,7 @@ mod tests {
             "minecraft:coal" => Some(128),
             _ => None,
         });
+        let chain: Vec<(&str, u64)> = chain.iter().map(|(id, v)| (id.as_str(), *v)).collect();
         assert_eq!(
             next_fuel(&chain, "minecraft:charcoal"),
             Some(("minecraft:redstone", 32))

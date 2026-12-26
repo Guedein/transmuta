@@ -8,7 +8,7 @@ use mod_api::*;
 
 use super::clicks::{self, Drag, Stack};
 use super::repair;
-use super::{ConsoleLevel, NS, gem, held, log_later, powers, pull, rings};
+use super::{ConsoleLevel, NS, facts, gem, held, log_later, powers, pull, rings};
 
 /// `DyeColor`'s names, in its order.
 pub const COLORS: [&str; 16] = [
@@ -301,6 +301,12 @@ pub struct Held {
 impl Held {
     pub fn of(host: &dyn Host, stack: ItemStack) -> Self {
         let max = host.max_stack_size(stack.item()).unwrap_or(64).max(1);
+        Self { stack, max }
+    }
+
+    /// The same for the server's machines, which ask again at each tick.
+    pub fn known(host: &dyn Host, stack: ItemStack) -> Self {
+        let max = facts::of(host, stack.item()).stacks.max(1);
         Self { stack, max }
     }
 }

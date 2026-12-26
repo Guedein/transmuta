@@ -2,16 +2,17 @@
 //! much faster, keep a store of what goes in and comes out, make more of ores, burn the EMC of a
 //! Klein Star or of a relay as well as fuel, and draw from and fill the chests above and below.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::{Mutex, RwLock};
 
 use mod_api::*;
 
 use super::bags::Held;
 use super::clicks::Stack;
+use super::flow::{self, Machine, Place};
 use super::{
-    ConsoleLevel, NS, REMAINDERS, draw_picture, hurried, item_ids, item_key, klein, log_later,
-    long, read_emc, slot, tag_members, take_inbox,
+    ConsoleLevel, Did, NS, REMAINDERS, draw_picture, hurried, item_ids, item_key, klein, log_later,
+    long, read_emc, slot, tag_members, ticked,
 };
 
 /// What tells the two furnaces apart.
@@ -84,8 +85,6 @@ struct Known {
 }
 
 static KNOWN: RwLock<Option<Known>> = RwLock::new(None);
-/// The level of each furnace: known after its tick, and used in the next.
-static LEVELS: Mutex<Option<HashMap<[i32; 3], LevelRef>>> = Mutex::new(None);
 /// The players who took from a furnace, to be paid its experience.
 static TAKEN: Mutex<Vec<([i32; 3], u128)>> = Mutex::new(Vec::new());
 
@@ -260,15 +259,17 @@ fn count_recipe(nbt: &mut Compound, made: &RecipeMatch) {
 }
 
 /// One tick's work (`DMFurnaceBlockEntity.tickServer`).
-fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: Kind) {
+fn work(
+    host: &mut dyn ServerHost,
+    event: &mut BlockEntityTickEvent<'_>,
+    place: Place,
+    kind: Kind,
+) -> Did {
     let pos = event.pos;
-    let level = LEVELS
-        .lock()
-        .ok()
-        .and_then(|levels| levels.as_ref()?.get(&pos).copied());
+    // Its level is known after its first tick.
+    let level = flow::of(place, |me| me.level);
     let Some(level) = level.filter(|_| event.entity.items.len() >= kind.slots()) else {
-        *event.reply = BlockEntityTickReply::Unchanged;
-        return;
+        return Did::Nothing;
     };
     let takers: Vec<u128> = TAKEN
         .lock()
@@ -288,7 +289,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
         .entity
         .items
         .iter()
-        .map(|stack| stack.clone().map(|stack| Held::of(&*host, stack)))
+        .map(|stack| stack.clone().map(|stack| Held::known(&*host, stack)))
         .collect();
     let mut nbt = old_nbt.clone();
     for taker in takers {
@@ -299,7 +300,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
     let mut lit = number(&nbt, "burn_time").saturating_sub(1);
     let mut lit_for = number(&nbt, "burn_time_total");
     let mut cooked = number(&nbt, "cook_time");
-    let mut emc = (read_emc(&nbt) + take_inbox(pos)).min(ROOM);
+    let mut emc = (read_emc(&nbt) + flow::of(place, Machine::take)).min(ROOM);
     compact(&mut slots[INPUT..kind.output()]);
     compact(&mut slots[kind.output()..kind.slots()]);
 
@@ -322,7 +323,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
     });
     let result = made
         .as_ref()
-        .map(|made| Held::of(&*host, made.output.clone()));
+        .map(|made| Held::known(&*host, made.output.clone()));
     let needed = kind.cook_ticks(made.as_ref().map_or(STANDARD, |made| made.processing_time));
     let able = result
         .as_ref()
@@ -335,7 +336,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
             .and_then(|fuel| klein::draw(&fuel.stack, COST))
     {
         emc += got;
-        slots[FUEL] = Some(Held::of(&*host, star));
+        slots[FUEL] = Some(Held::known(&*host, star));
     }
     // ProjectE burns it with nothing to smelt as well, which makes the furnace blink.
     let powered = able && emc >= COST;
@@ -357,7 +358,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
                     let id = fuel.stack.item().id(&*host).to_string();
                     let left = REMAINDERS.iter().find(|(from, _)| *from == id);
                     left.and_then(|(_, left)| item_key(&*host, left))
-                        .map(|item| Held::of(&*host, ItemStack::of(item)))
+                        .map(|item| Held::known(&*host, ItemStack::of(item)))
                 };
             }
         }
@@ -380,7 +381,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
                         .is_some_and(|fuel| fuel.stack.item().id(&*host) == "minecraft:bucket")
                     && let Some(water) = item_key(&*host, "minecraft:water_bucket")
                 {
-                    slots[FUEL] = Some(Held::of(&*host, ItemStack::of(water)));
+                    slots[FUEL] = Some(Held::known(&*host, ItemStack::of(water)));
                 }
                 slots[INPUT] = (input.count() > 1).then(|| input.with(input.count() - 1));
                 count_recipe(&mut nbt, made);
@@ -396,14 +397,15 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
     nbt.insert("burn_time_total".into(), int(lit_for));
     nbt.insert("cook_time".into(), int(cooked));
     nbt.insert("emc".into(), long(emc));
+    // It takes no more a tick than it burns.
+    flow::of(place, |me| me.holds(emc, ROOM.min(emc + COST)));
     let shown = if glow > 0 && able { cooked + 1 } else { cooked };
     let data = vec![
         flame(lit.max(glow.min(1)), lit_for.max(kind.ticks)),
         arrow(shown, needed),
     ];
     if slots == before && nbt == old_nbt && data == old_data {
-        *event.reply = BlockEntityTickReply::Unchanged;
-        return;
+        return Did::Nothing;
     }
     let fields = &mut *event.entity;
     fields.items = slots
@@ -412,6 +414,7 @@ fn work(host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>, kind: K
         .collect();
     fields.nbt = nbt;
     fields.data = data;
+    Did::Changed
 }
 
 fn used_name(nbt: &Compound) -> String {
@@ -555,6 +558,12 @@ fn exchange(host: &mut dyn ServerHost, level: LevelRef, pos: [i32; 3], kind: Kin
 
 struct Furnace(Kind);
 
+/// For the tests: the two furnaces, by name, with their number of slots.
+#[cfg(test)]
+pub fn parts() -> [(&'static str, impl BlockEntityPart, usize); 2] {
+    [DARK, RED].map(|kind| (kind.name, Furnace(kind), kind.slots()))
+}
+
 #[mod_api::horizon_part]
 impl BlockPart for Furnace {}
 
@@ -565,11 +574,9 @@ impl BlockEntityPart for Furnace {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        if self.0 == DARK {
-            hurried(host, event, |host, event| work(host, event, DARK));
-        } else {
-            hurried(host, event, |host, event| work(host, event, RED));
-        }
+        hurried(host, event, |host, event, place| {
+            work(host, event, place, self.0)
+        });
     }
 
     fn block_entity_tick_post(
@@ -578,12 +585,11 @@ impl BlockEntityPart for Furnace {
         event: &mut BlockEntityTickPostEvent<'_>,
     ) {
         let entity = event.entity;
-        let (Some(level), Some(pos)) = (entity.level(&*host), entity.position(&*host)) else {
+        let Some((level, place)) = ticked(&*host, entity) else {
             return;
         };
-        if let Ok(mut levels) = LEVELS.lock() {
-            levels.get_or_insert_with(HashMap::new).insert(pos, level);
-        }
+        let pos = place.1;
+        flow::of(place, |me| me.level = Some(level));
         let lit = entity
             .data(&*host)
             .is_some_and(|nbt| number(&nbt, "glow") > 0);
@@ -720,9 +726,6 @@ impl MenuPart for FurnaceMenu {
 }
 
 pub fn forget_all() {
-    if let Ok(mut levels) = LEVELS.lock() {
-        *levels = None;
-    }
     if let Ok(mut taken) = TAKEN.lock() {
         taken.clear();
     }

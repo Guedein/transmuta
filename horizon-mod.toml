@@ -1,6 +1,6 @@
 id = "transmuta"
 name = "Transmuta"
-version = "1.0.0"
+version = "1.0.1"
 description = "Alchemy for Horizon: turn items into EMC and EMC into items, with a transmutation table, energy collectors and condensers, matter tools and armour, rings, amulets and alchemical bags."
 authors = ["Guedein"]
 license = "MIT"
@@ -12,5 +12,5 @@ capabilities = ["registries"]
 ported_from = { id = "projecte", version = "1.1.0", license = "MIT", url = "https://github.com/sinkillerj/ProjectE" }
 
 [wasm]
-sha512 = "db66fc92d4d2131638cd97b30789bd67fafa1be0a85acd1bd56a5acd92e790cd42d311a2b902d94c0ac35eac9eacde0d6f2fe8064bdf1dc99adcb3cbe276c0a0"
+sha512 = "6052040572c1cec5f0a81135a9cdfed08917e793d0ffc4fd93e50c59f7e3dbc179302ffb88c8844ef18d1f9666e1d572a1e1adf7de99eb60bb5df689bc137275"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

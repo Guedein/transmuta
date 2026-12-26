@@ -7,7 +7,8 @@
 //! and an item worth less than 1 EMC has no value. No game types here.
 
 use crate::conversions::{Conversion, ConversionFile, Fixed, Node, TAG, is_item};
-use std::collections::{BTreeMap, HashMap};
+use crate::tools;
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 /// A recipe from the game, already turned into item ids.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,6 +19,30 @@ pub struct Recipe {
     pub count: u64,
     /// One entry per slot the recipe uses: the items that can go there (a tag gives several).
     pub slots: Vec<Vec<String>>,
+}
+
+/// Copper is worth as much at any age, as an axe scrapes it back (`OxidizationMapper`), and a
+/// honeycomb more once waxed (`WaxableMapper`). `items` are the ids of all items.
+pub fn copper(items: &BTreeSet<String>) -> Vec<Recipe> {
+    let made_of = |output: &str, slots: &[&str]| Recipe {
+        output: output.into(),
+        count: 1,
+        slots: slots.iter().map(|id| vec![id.to_string()]).collect(),
+    };
+    let mut recipes = Vec::new();
+    for item in items {
+        let Some((before, waxed)) = tools::younger(item).filter(|(id, _)| items.contains(id))
+        else {
+            continue;
+        };
+        recipes.push(if waxed {
+            made_of(item, &[&before, "minecraft:honeycomb"])
+        } else {
+            made_of(item, &[&before])
+        });
+        recipes.push(made_of(&before, &[item]));
+    }
+    recipes
 }
 
 /// Everything the mapper reads.
@@ -578,6 +603,61 @@ mod tests {
         );
         // 3 * (784 - 768) + 2 * 32 + 32 + 3 * 24 = 216
         assert_eq!(values["minecraft:cake"], 216);
+    }
+
+    #[test]
+    fn copper_keeps_its_worth_as_it_ages_and_gains_that_of_its_wax() {
+        let ages = ["", "exposed_", "weathered_", "oxidized_"];
+        let things = ["cut_copper", "copper_chest", "lightning_rod"];
+        let mut items: BTreeSet<String> = ages
+            .iter()
+            .flat_map(|age| things.map(|thing| format!("{age}{thing}")))
+            .chain(["copper_block".into()])
+            .chain(ages[1..].iter().map(|age| format!("{age}copper")))
+            .flat_map(|id| [format!("minecraft:{id}"), format!("minecraft:waxed_{id}")])
+            .collect();
+        // One whose younger self no game has, and one that is no copper.
+        items.extend(["x:oxidized_copper_hat", "x:weathered_stone"].map(String::from));
+        let values = run(
+            &[
+                r#"{"values":{"before":{"copper_block":1152,"cut_copper":288,
+                "copper_chest":1088,"lightning_rod":384,"honeycomb":16}}}"#,
+            ],
+            &copper(&items),
+            &[],
+            &[],
+        );
+        for age in ages {
+            for (thing, worth) in things.into_iter().zip([288, 1088, 384]) {
+                let of = |id: String| values.get(&id).copied();
+                assert_eq!(of(format!("minecraft:{age}{thing}")), Some(worth));
+                let waxed = of(format!("minecraft:waxed_{age}{thing}"));
+                assert_eq!(waxed, Some(worth + 16), "{age}{thing}");
+            }
+        }
+        assert_eq!(values["minecraft:oxidized_copper"], 1152);
+        assert_eq!(values["minecraft:waxed_copper_block"], 1168);
+        assert!(!values.keys().any(|id| id.starts_with("x:")));
+    }
+
+    #[test]
+    fn what_the_defaults_say_no_more_is_said_again() {
+        let defaults = include_str!("../data/transmuta/custom_conversions/defaults.json");
+        let changes = include_str!("../data/transmuta/custom_conversions/horizon_changes.json");
+        assert_eq!(parse_file(changes).unwrap().skipped, 0);
+        // The game's tag of the tall flowers is there, and empty.
+        let tags: [(&str, &[&str]); 1] = [("minecraft:tall_flowers", &[])];
+        let of = |files: &[&str], id: &str| {
+            let values = run(files, &[], &tags, &[]);
+            values.get(&format!("minecraft:{id}")).copied()
+        };
+        let flowers = ["lilac", "peony", "rose_bush", "sunflower"];
+        for id in flowers.into_iter().chain(["pitcher_plant", "pitcher_pod"]) {
+            assert_eq!(of(&[defaults], id), None, "{id}");
+            assert_eq!(of(&[defaults, changes], id), Some(32), "{id}");
+        }
+        assert_eq!(of(&[defaults], "mud"), None);
+        assert_eq!(of(&[defaults, changes], "mud"), Some(1));
     }
 
     #[test]

@@ -14,6 +14,7 @@ use mod_api::*;
 use super::arcana::{self, Mode};
 use super::bags::{self, Held};
 use super::clicks::Stack;
+use super::flow::{self, Place};
 use super::gale;
 use super::gem;
 use super::klein;
@@ -21,7 +22,7 @@ use super::pull::{self, LAVA_COST};
 use super::stones;
 use super::trail;
 use super::watch;
-use super::{ConsoleLevel, FUELS, NS, block_id, log_later, server_values, unit_value};
+use super::{ConsoleLevel, FUELS, NS, block_id, log_later, ticked, unit_value};
 use super::{eye, repair, settings};
 
 pub const ACTIVE: &str = "transmuta_active";
@@ -139,7 +140,7 @@ static SHOTS: Mutex<Vec<Shot>> = Mutex::new(Vec::new());
 static FIREPROOF: Mutex<BTreeSet<u32>> = Mutex::new(BTreeSet::new());
 
 /// The chests holding an active band, with the items close enough to go in.
-static CHESTS: Mutex<Option<HashMap<[i32; 3], Vec<EntityRef>>>> = Mutex::new(None);
+static CHESTS: Mutex<Option<HashMap<Place, Vec<EntityRef>>>> = Mutex::new(None);
 
 pub fn custom_data(stack: &ItemStack) -> Compound {
     match stack
@@ -1064,11 +1065,10 @@ fn pay(
     if star.is_some() {
         held = need;
     } else if held < need {
-        let values = server_values();
         let fuels: Vec<(u32, u32, u64)> = inventory
             .iter()
             .filter(|(_, stack)| FUELS.contains(&stack.item().id(&*host).to_string().as_str()))
-            .filter_map(|(n, stack)| Some((*n, stack.count(), unit_value(&*host, &values, stack)?)))
+            .filter_map(|(n, stack)| Some((*n, stack.count(), unit_value(&*host, stack)?)))
             .collect();
         let Some((taken, got)) = pull::burn(need - held, &fuels) else {
             return false;
@@ -1386,6 +1386,7 @@ pub fn chest_tick(
     pos: [i32; 3],
     slots: &mut [Option<ItemStack>],
 ) -> bool {
+    let place = flow::here(pos);
     // Both work, whether or not the first did something.
     let condensed = gem::inside(&*host, slots) | repair::inside(&*host, slots);
     let active = slots.iter().flatten().any(is_active_band);
@@ -1394,11 +1395,11 @@ pub fn chest_tick(
             return condensed;
         };
         if active {
-            let near = chests.get_or_insert_with(HashMap::new).entry(pos);
+            let near = chests.get_or_insert_with(HashMap::new).entry(place);
             std::mem::take(near.or_default())
         } else {
             if let Some(chests) = chests.as_mut() {
-                chests.remove(&pos);
+                chests.remove(&place);
             }
             return condensed;
         }
@@ -1435,18 +1436,23 @@ pub fn chest_tick(
 
 /// After the chest's tick, where its level is known: pulls the items around it.
 pub fn chest_pull(host: &mut dyn ServerHost, entity: BlockEntityRef) {
-    let Some(pos) = entity.position(&*host) else {
-        return;
+    let active = |place: Option<Place>| {
+        CHESTS.lock().is_ok_and(|chests| {
+            chests.as_ref().is_some_and(|chests| match place {
+                Some(place) => chests.contains_key(&place),
+                None => !chests.is_empty(),
+            })
+        })
     };
-    let active = CHESTS
-        .lock()
-        .is_ok_and(|chests| chests.as_ref().is_some_and(|c| c.contains_key(&pos)));
-    if !active {
+    // Most often no chest has one: the game is not asked for the place of this one.
+    if !active(None) {
         return;
     }
-    let Some(level) = entity.level(&*host) else {
+    let Some((level, place)) = ticked(&*host, entity).filter(|(_, place)| active(Some(*place)))
+    else {
         return;
     };
+    let pos = place.1;
     let middle = pos.map(|v| f64::from(v) + 0.5);
     let area = [middle.map(|v| v - 5.5), middle.map(|v| v + 5.5)];
     let mut near = Vec::new();
@@ -1461,7 +1467,7 @@ pub fn chest_pull(host: &mut dyn ServerHost, entity: BlockEntityRef) {
         }
     }
     if let Ok(mut chests) = CHESTS.lock()
-        && let Some(waiting) = chests.as_mut().and_then(|chests| chests.get_mut(&pos))
+        && let Some(waiting) = chests.as_mut().and_then(|chests| chests.get_mut(&place))
     {
         *waiting = near;
     }

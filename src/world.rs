@@ -9,7 +9,8 @@
 //! (`minecraft:oak_log[axis=y]`), so it is tested without the game.
 
 use mod_api::serde_json::Value;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::hash::Hash;
 
 /// A block, with the properties it must have (origin) or will get (result).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -262,20 +263,23 @@ pub fn area(pos: [i32; 3], face: [i32; 3], mode: Mode, charge: u8) -> Vec<[i32; 
 }
 
 /// What one use of the stone does: each block that changes and the state it becomes, the clicked
-/// block first. `block_at` reads a block's state string, `valid` says whether the game knows one.
-/// Empty when the clicked block has no rule. Only blocks of the clicked kind change.
+/// block first. `block_at` reads a block's state, `name_of` writes it as a string and `known`
+/// reads one back when the game has it. A large area has few different states: the last two are
+/// asked once for each. Empty when the clicked block has no rule. Only blocks of the clicked kind
+/// change.
 #[allow(clippy::too_many_arguments)]
-pub fn plan(
+pub fn plan<S: Clone + Eq + Hash>(
     rules: &[Transmutation],
     pos: [i32; 3],
     face: [i32; 3],
     mode: Mode,
     charge: u8,
     sneaking: bool,
-    block_at: impl Fn([i32; 3]) -> Option<String>,
-    valid: impl Fn(&str) -> bool,
-) -> Vec<([i32; 3], String)> {
-    let Some(clicked) = block_at(pos) else {
+    block_at: impl Fn([i32; 3]) -> Option<S>,
+    name_of: impl Fn(S) -> Option<String>,
+    known: impl Fn(&str) -> Option<S>,
+) -> Vec<([i32; 3], S)> {
+    let Some(clicked) = block_at(pos).and_then(&name_of) else {
         return Vec::new();
     };
     let Some(rule) = find(rules, &clicked) else {
@@ -287,19 +291,26 @@ pub fn plan(
     } else {
         &rule.result
     };
+    let becomes = |state: S| {
+        let here = name_of(state)?;
+        if split_state(&here).name != block
+            || find(rules, &here).map(|r| &r.origin) != Some(&rule.origin)
+        {
+            return None;
+        }
+        known(&result_state(target, &here, |name| known(name).is_some())?)
+    };
+    let mut met: HashMap<S, Option<S>> = HashMap::new();
     let mut out = Vec::new();
     for at in area(pos, face, mode, charge) {
         let Some(here) = block_at(at) else {
             continue;
         };
-        if split_state(&here).name != block
-            || find(rules, &here).map(|r| &r.origin) != Some(&rule.origin)
-        {
-            continue;
-        }
-        if let Some(new) = result_state(target, &here, &valid) {
-            out.push((at, new));
-        }
+        let new = met
+            .entry(here.clone())
+            .or_insert_with(|| becomes(here))
+            .clone();
+        out.extend(new.map(|new| (at, new)));
     }
     out
 }
@@ -416,7 +427,8 @@ mod tests {
             1,
             false,
             world,
-            |_| true,
+            Some,
+            |state| Some(state.to_string()),
         );
         assert_eq!(plan.len(), 8);
         assert_eq!(plan[0], ([0, 0, 0], "minecraft:cobblestone".to_string()));
@@ -429,7 +441,8 @@ mod tests {
             0,
             true,
             world,
-            |_| true,
+            Some,
+            |state| Some(state.to_string()),
         );
         assert_eq!(
             sneak,
@@ -443,9 +456,53 @@ mod tests {
             0,
             false,
             world,
-            |_| true,
+            Some,
+            |state| Some(state.to_string()),
         );
         assert!(none.is_empty());
+    }
+
+    #[test]
+    fn each_state_of_a_large_area_is_asked_about_once() {
+        let (rules, _) = parse_file(FILE).unwrap();
+        // Logs of two axes, and one stone.
+        let states =
+            ["oak_log[axis=x]", "oak_log[axis=y]", "stone"].map(|s| format!("minecraft:{s}"));
+        let named = std::cell::RefCell::new(Vec::new());
+        let known = |name: &str| {
+            let names = [&states[..], &["minecraft:spruce_log".into()]].concat();
+            let new = |axis| format!("minecraft:spruce_log[axis={axis}]");
+            let names = [names, vec![new("x"), new("y")]].concat();
+            names.iter().position(|n| n == name)
+        };
+        let plan = plan(
+            &rules,
+            [0, 0, 0],
+            [0, 1, 0],
+            Mode::Cube,
+            MAX_CHARGE,
+            false,
+            |at| {
+                Some(if at == [1, 1, 1] {
+                    2
+                } else {
+                    at[0].rem_euclid(2) as usize
+                })
+            },
+            |state: usize| {
+                named.borrow_mut().push(state);
+                states.get(state).cloned()
+            },
+            known,
+        );
+        assert_eq!(plan.len(), 728);
+        // Each log keeps its axis.
+        assert!(
+            plan.iter()
+                .all(|(at, new)| *new == 4 + at[0].rem_euclid(2) as usize)
+        );
+        // The clicked one, then each of the three.
+        assert_eq!(named.borrow().len(), 4);
     }
 
     #[test]

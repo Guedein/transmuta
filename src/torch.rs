@@ -5,7 +5,7 @@ use std::sync::OnceLock;
 
 use mod_api::*;
 
-use super::{ConsoleLevel, log_later, nature, settings, tools, watch};
+use super::{ConsoleLevel, log_later, nature, settings, ticked, tools, watch};
 
 pub const NAME: &str = "interdiction_torch";
 /// Its form on a wall, which has no item of its own.
@@ -57,11 +57,11 @@ impl BlockEntityPart for Torch {
         host: &mut dyn ServerHost,
         event: &mut BlockEntityTickPostEvent<'_>,
     ) {
-        let (Some(level), Some(pos)) = (event.entity.level(&*host), event.entity.position(&*host))
-        else {
+        let Some((level, place)) = ticked(&*host, event.entity) else {
             return;
         };
-        for _ in 0..=watch::bonus(pos) {
+        let pos = place.1;
+        for _ in 0..=watch::bonus(place) {
             repel(host, level, pos);
         }
         burn(host, level, pos);

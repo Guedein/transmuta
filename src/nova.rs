@@ -10,8 +10,8 @@ use mod_api::*;
 
 use super::powers::{self, POWER};
 use super::{
-    CHARGE_DATA, ConsoleLevel, NS, custom_int, emc_text, log_later, pull, rings, server_values,
-    tools, trail, unit_value,
+    CHARGE_DATA, ConsoleLevel, NS, custom_int, emc_text, log_later, pull, rings, tools, trail,
+    unit_value,
 };
 
 /// The two explosives, with the power of their blast.
@@ -1204,7 +1204,6 @@ fn divine(
     let stack = host.living(player.entity())?.hand_item(&*host, hand)?;
     let rod = rod(stack.item())?;
     let smelting = Identifier::parse("minecraft:smelting").ok()?;
-    let values = server_values();
     let mut found = Vec::new();
     let mut smelted: HashMap<ItemKey, u64> = HashMap::new();
     for at in tools::positions(tools::broad_deep_box(at, face, 1, RANGES[range(&stack)])) {
@@ -1224,7 +1223,7 @@ fn divine(
         };
         // Ore that has no value of its own has that of what it smelts into.
         let item = drop.item();
-        let worth = unit_value(&*host, &values, &drop).unwrap_or_else(|| {
+        let worth = unit_value(&*host, &drop).unwrap_or_else(|| {
             *smelted.entry(item).or_insert_with(|| {
                 let mut one = drop;
                 let made = one.set_count(1).ok().and_then(|()| {
@@ -1232,7 +1231,7 @@ fn divine(
                         .recipe_for(&*host, &smelting, &RecipeInput::Single(one))
                         .ok()?
                 });
-                made.and_then(|made| unit_value(&*host, &values, &made.output))
+                made.and_then(|made| unit_value(&*host, &made.output))
                     .unwrap_or(0)
             })
         });

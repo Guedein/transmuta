@@ -476,15 +476,21 @@ pub fn stripped(block: &str) -> Option<String> {
     strippable.then(|| format!("{ns}:stripped_{name}"))
 }
 
-/// What an axe makes of a copper block, and whether it took wax off rather than scraped it
-/// (`AxeItem`'s scrape and wax-off tables, by vanilla's naming). Copper chests and golem
-/// statues hold data, so they are left to the game.
+/// What an axe makes of a copper block, and whether it took wax off rather than scraped it.
+/// Copper chests and golem statues hold data, so they are left to the game.
 pub fn scraped(block: &str) -> Option<(String, bool)> {
-    let (ns, name) = block.split_once(':')?;
-    if !(name.contains("copper") || name.ends_with("lightning_rod"))
-        || name.ends_with("copper_chest")
-        || name.ends_with("copper_golem_statue")
-    {
+    let holds = block.ends_with("copper_chest") || block.ends_with("copper_golem_statue");
+    if holds {
+        return None;
+    }
+    younger(block)
+}
+
+/// What a copper was before it was waxed, or else one age ago, and whether it was waxed since
+/// (`AxeItem`'s wax-off and scrape tables, by vanilla's naming).
+pub fn younger(id: &str) -> Option<(String, bool)> {
+    let (ns, name) = id.split_once(':')?;
+    if !(name.contains("copper") || name.ends_with("lightning_rod")) {
         return None;
     }
     if let Some(bare) = name.strip_prefix("waxed_") {

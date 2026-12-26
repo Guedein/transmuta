@@ -41,7 +41,9 @@ What was played in the game, and with which version, is in [PORT.md](PORT.md) wi
 - Values: B1, B2, B3, B9 use ProjectE's data. B4, B5, B8 come from a mapper written without
   reading ProjectE's: some items may get a different value from ProjectE. B6: filled buckets are a
   bucket plus their fluid. B7: values that depend on item components (goat horns, potions) are skipped.
-  B12: worn tools are worth their remaining durability.
+  B12: worn tools are worth their remaining durability. B249, B250: copper is worth as much at any age, and a honeycomb
+  more once waxed; a dyed shulker box or bundle is worth the plain one and its dye. B251: the tall flowers and mud have the
+  value ProjectE means for them, which its own files no longer give in this version of the game.
 - Tooltip: B10, B11, B13 as ProjectE; B14 "Learned/Unlearned" shows while Shift is held, or always by a setting.
   B15: the server sends the values to the players.
 - Items and blocks: B16, B17 use ProjectE's recipes; B28 the textures are not ProjectE's: the table, the stone
@@ -72,7 +74,8 @@ What was played in the game, and with which version, is in [PORT.md](PORT.md) wi
 - B43: holding the stone, the Extra Function key (C by default) opens a crafting grid anywhere.
 - B44: a Transmuta tab in the creative inventory, with this port's items so far.
 - B45: the stone's tooltip shows its mode and key. B46, B47: the blocks it would change are outlined
-  and the block they would become shows in the top left corner. B48: the outline pulses by a setting.
+  and the block they would become shows in the top left corner. B48: the outline pulses by a setting. B252: it draws only
+  what can be seen of it.
 - B49: the chest recipe is not yet played. B51: the chest is our own drawing.
 - B52: on Horizon the chest's loot table dropped nothing, so the mod adds the block's item itself
   when a player breaks the chest or the table.
@@ -145,7 +148,10 @@ What was played in the game, and with which version, is in [PORT.md](PORT.md) wi
   B187: a redstone signal passes through the two novas.
 - The Energy Collectors and Anti-Matter Relays MK2 and MK3 and the Energy Condenser MK2 follow ProjectE's code. B194: a player may put a condenser's target in it,
   where ProjectE's refuses. B196: hoppers work from every side of a collector or a relay. B198: the pictures were
-  made by this port's author, with the frames of their screens. B199: so were the frames of the screens of the table, the
+  made by this port's author, with the frames of their screens. B245, B246, B248: since 1.0.1 a relay uses up all that it
+  burns, machines at the same place of two dimensions no longer share their EMC, and a machine at rest costs next to
+  nothing. B246: on a dedicated server with regions turned on they still share it. B247: what a collector or a relay has
+  made of less than one EMC is lost when the world closes. B199: so were the frames of the screens of the table, the
   chest, the bags and the furnaces, and the two rings of the table's circle.
 - B208, B209, B210, B211, B213, B215, B217, B218, B220: the Dark Matter Pedestal and what fifteen items do on it follow
   ProjectE's code and are not played yet. B212: its sounds are vanilla's. B214: the game may refuse its arrows an

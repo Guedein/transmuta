@@ -5,8 +5,6 @@
 /// One storage slot as the condenser sees it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Slot {
-    /// The item's id.
-    pub id: String,
     pub count: u32,
     /// The most one slot of this item holds.
     pub max: u32,
@@ -87,9 +85,8 @@ pub fn batch(
 mod tests {
     use super::*;
 
-    fn slot(id: &str, count: u32, value: Option<u64>, matches_target: bool) -> Option<Slot> {
+    fn slot(count: u32, value: Option<u64>, matches_target: bool) -> Option<Slot> {
         Some(Slot {
-            id: id.into(),
             count,
             max: 64,
             value,
@@ -99,10 +96,7 @@ mod tests {
 
     #[test]
     fn the_second_condenser_works_by_whole_stacks() {
-        let inputs = [
-            slot("minecraft:bedrock", 1, None, false),
-            slot("minecraft:gold_ingot", 64, Some(2048), false),
-        ];
+        let inputs = [slot(1, None, false), slot(64, Some(2048), false)];
         let mut stored = 0;
         assert_eq!(batch(Some(256), &inputs, 2688, &mut stored), (0, Some(1)));
         assert_eq!(stored, 64 * 2048);
@@ -117,7 +111,7 @@ mod tests {
     #[test]
     fn nothing_happens_without_a_target() {
         let mut stored = 0;
-        let slots = [slot("minecraft:cobblestone", 64, Some(1), false)];
+        let slots = [slot(64, Some(1), false)];
         assert_eq!(step(None, &slots, &mut stored), Step::default());
         assert_eq!(step(Some(0), &slots, &mut stored), Step::default());
         assert_eq!(stored, 0);
@@ -126,11 +120,7 @@ mod tests {
     #[test]
     fn items_become_emc_until_the_target_is_paid() {
         let mut stored = 0;
-        let slots = [
-            slot("minecraft:bedrock", 1, None, false),
-            slot("minecraft:iron_ingot", 3, Some(256), false),
-            None,
-        ];
+        let slots = [slot(1, None, false), slot(3, Some(256), false), None];
         let first = step(Some(8192), &slots, &mut stored);
         assert_eq!(first.consume, Some(1));
         assert_eq!(first.produce, None);
@@ -140,10 +130,7 @@ mod tests {
     #[test]
     fn a_copy_is_made_once_the_target_is_paid() {
         let mut stored = 8000;
-        let slots = [
-            slot("minecraft:diamond", 5, Some(8192), true),
-            slot("minecraft:gold_ingot", 1, Some(2048), false),
-        ];
+        let slots = [slot(5, Some(8192), true), slot(1, Some(2048), false)];
         let made = step(Some(8192), &slots, &mut stored);
         assert_eq!(made.consume, Some(1));
         assert_eq!(made.produce, Some(0));
@@ -153,7 +140,7 @@ mod tests {
     #[test]
     fn the_target_is_never_eaten_and_a_full_condenser_keeps_its_emc() {
         let mut stored = 100;
-        let slots = [slot("minecraft:diamond", 64, Some(8192), true)];
+        let slots = [slot(64, Some(8192), true)];
         assert_eq!(step(Some(50), &slots, &mut stored), Step::default());
         assert_eq!(stored, 100);
     }
@@ -161,7 +148,7 @@ mod tests {
     #[test]
     fn a_slot_emptied_this_tick_takes_the_copy() {
         let mut stored = 0;
-        let slots = [slot("minecraft:gold_ingot", 1, Some(2048), false)];
+        let slots = [slot(1, Some(2048), false)];
         let made = step(Some(256), &slots, &mut stored);
         assert_eq!(made.consume, Some(0));
         assert_eq!(made.produce, Some(0));

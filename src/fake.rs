@@ -13,7 +13,7 @@ use mod_api::*;
 use super::{Mod, NS, SERVER_VALUES, eye, gem, item_key, klein, pedestal};
 
 /// The items there are: how many stack, how much they wear, and their EMC.
-const ITEMS: [(&str, i32, i32, Option<u64>); 37] = [
+const ITEMS: [(&str, i32, i32, Option<u64>); 40] = [
     ("minecraft:cobblestone", 64, 0, Some(1)),
     ("minecraft:stone", 64, 0, Some(1)),
     ("minecraft:ender_pearl", 16, 0, Some(1024)),
@@ -38,6 +38,9 @@ const ITEMS: [(&str, i32, i32, Option<u64>); 37] = [
     ("transmuta:mercurial_eye", 1, 0, Some(700_000)),
     ("minecraft:iron_ingot", 64, 0, Some(256)),
     ("minecraft:gold_ingot", 64, 0, Some(2048)),
+    ("minecraft:charcoal", 64, 0, Some(32)),
+    ("minecraft:redstone", 64, 0, Some(64)),
+    ("minecraft:coal", 64, 0, Some(128)),
     // What works on a pedestal; no test needs their EMC.
     ("transmuta:evertide_amulet", 1, 0, None),
     ("transmuta:volcanite_amulet", 1, 0, None),
@@ -386,6 +389,15 @@ impl KeysBackend for Game {
         self.world.fake.item_key_id(key)
     }
 }
+impl RecipesBackend for Game {
+    fn recipe_ingredient_item_keys(
+        &self,
+        ingredient: &Ingredient,
+    ) -> Result<Arc<[ItemKey]>, IngredientKeysError> {
+        let key = |id: &String| item_key(self, id).ok_or(IngredientKeysError::UnknownItem);
+        ingredient.order.iter().map(key).collect()
+    }
+}
 impl PlayersBackend for Game {
     fn player_selected_slot(&self, _player: PlayerRef) -> Option<usize> {
         Some(self.selected)
@@ -398,7 +410,7 @@ impl PlayersBackend for Game {
         Some(slots.map(|(n, stack)| (*n, stack.clone())).collect())
     }
 }
-impl_backend_areas!(Game, except(keys, players));
+impl_backend_areas!(Game, except(keys, players, recipes));
 impl PlayersClientBackend for Game {}
 
 impl BackendMut for Game {}

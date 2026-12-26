@@ -15,8 +15,10 @@ pub mod conversions;
 mod covalence;
 pub mod density;
 mod eye;
+mod facts;
 #[cfg(test)]
 mod fake;
+mod flow;
 mod furnace;
 mod gale;
 mod gem;
@@ -24,9 +26,12 @@ mod gem_armor;
 mod held;
 mod klein;
 mod lids;
+#[cfg(test)]
+mod machine_tests;
 pub mod mapper;
 mod nature;
 mod nova;
+mod outline;
 mod pedestal;
 mod powers;
 mod pull;
@@ -45,6 +50,8 @@ mod watch;
 pub mod world;
 
 use conversions::{ConversionFile, TAG, parse_file};
+use facts::Target;
+use flow::Place;
 use mod_api::*;
 use rules::Knowledge;
 use std::collections::{BTreeMap, HashMap};
@@ -452,8 +459,9 @@ static BLOCK_ITEMS: OnceLock<Vec<(String, ItemKey)>> = OnceLock::new();
 const RULES_PER_MESSAGE: usize = 64;
 /// The most rules a client keeps.
 const MAX_CLIENT_RULES: usize = 16_384;
-/// The most blocks the preview outlines.
-const MAX_PREVIEW_BLOCKS: usize = 1024;
+/// How many faces or edges of the preview are drawn at once: a frame with too little room left
+/// refuses them all.
+const PREVIEW_BATCH: usize = 512;
 
 static SEND_RULES: OnceLock<ToClient<WorldRules>> = OnceLock::new();
 static SEND_STONE: OnceLock<ToClient<StoneState>> = OnceLock::new();
@@ -461,10 +469,11 @@ static CLIENT_RULES: RwLock<Option<Arc<Vec<world::Transmutation>>>> = RwLock::ne
 static CLIENT_RULES_INCOMING: Mutex<Vec<world::Transmutation>> = Mutex::new(Vec::new());
 static CLIENT_STONE: Mutex<(u8, world::Mode)> = Mutex::new((0, world::Mode::Cube));
 
-/// What the stone would do now, as the client sees it: the blocks that would change, and the
-/// item of the block the clicked one would become (for the icon in the corner).
+/// What the stone would do now, as the client sees it: the blocks that would change, their
+/// outline, and the item of the block the clicked one would become (for the icon in the corner).
 struct Preview {
     blocks: Vec<[i32; 3]>,
+    outline: outline::Outline,
     result: Option<ItemKey>,
 }
 static PREVIEW: Mutex<Option<Preview>> = Mutex::new(None);
@@ -572,9 +581,35 @@ fn receive_stone(message: StoneState) -> Result<(), String> {
     Ok(())
 }
 
+/// What the stone in `player`'s hand does to the block at `pos`, used on its side `face`: each
+/// block that changes, that one first, and its new state.
+fn stone_plan(
+    host: &dyn Host,
+    player: PlayerRef,
+    rules: &[world::Transmutation],
+    (charge, mode): (u8, world::Mode),
+    pos: [i32; 3],
+    face: [i32; 3],
+) -> Vec<([i32; 3], BlockState)> {
+    let Some(level) = player.level(host) else {
+        return Vec::new();
+    };
+    world::plan(
+        rules,
+        pos,
+        face,
+        mode,
+        charge,
+        player.entity().is_shift_key_down(host).unwrap_or(false),
+        |at| level.block_state(host, at),
+        |state| host.block_state_string(state),
+        |name| host.block_state_id(name),
+    )
+}
+
 /// On the client, each tick: works out what the stone in the player's hand would change.
 fn update_preview(host: &dyn ClientHost) {
-    let preview = (|| {
+    let change = (|| {
         let player = host.local_player()?;
         if !holds_stone(host, player) {
             return None;
@@ -583,38 +618,26 @@ fn update_preview(host: &dyn ClientHost) {
             return None;
         };
         let rules = CLIENT_RULES.read().ok()?.clone()?;
-        let level = player.level(host)?;
-        let (charge, mode) = *CLIENT_STONE.lock().ok()?;
-        let sneaking = player.entity().is_shift_key_down(host).unwrap_or(false);
-        let plan = world::plan(
-            &rules,
-            [pos.x, pos.y, pos.z],
-            hit.face,
-            mode,
-            charge,
-            sneaking,
-            |at| {
-                level
-                    .block_state(host, at)
-                    .and_then(|state| host.block_state_string(state))
-            },
-            |state| host.block_state_id(state).is_some(),
-        );
-        let first = plan.first()?;
-        let result = host
-            .block_state_id(&first.1)
-            .and_then(|state| host.block_item(state.block()));
-        Some(Preview {
-            blocks: plan
-                .iter()
-                .take(MAX_PREVIEW_BLOCKS)
-                .map(|(p, _)| *p)
-                .collect(),
-            result,
-        })
+        let settings = *CLIENT_STONE.lock().ok()?;
+        let pos = [pos.x, pos.y, pos.z];
+        let plan = stone_plan(host, player, &rules, settings, pos, hit.face);
+        let result = host.block_item(plan.first()?.1.block());
+        let blocks: Vec<[i32; 3]> = plan.iter().map(|(at, _)| *at).collect();
+        Some((blocks, result))
     })();
-    if let Ok(mut slot) = PREVIEW.lock() {
-        *slot = preview;
+    let Ok(mut slot) = PREVIEW.lock() else {
+        return;
+    };
+    match (change, slot.as_mut()) {
+        (None, _) => *slot = None,
+        (Some((blocks, result)), Some(shown)) if shown.blocks == blocks => shown.result = result,
+        (Some((blocks, result)), _) => {
+            *slot = Some(Preview {
+                outline: outline::around(&blocks),
+                blocks,
+                result,
+            });
+        }
     }
 }
 
@@ -624,70 +647,35 @@ fn face_color(pulse: Option<f64>) -> u32 {
     ((alpha * 255.0) as u32) << 24 | 0x00FF_FFFF
 }
 
-/// The preview's boxes: a pale face on every side of each block, and white edges.
+/// The preview: a pale face on every side that can be seen, and white edges.
 fn draw_preview(draw: &mut dyn WorldDrawContext, pulse: Option<f64>) {
     let Ok(slot) = PREVIEW.lock() else {
         return;
     };
-    let Some(preview) = slot.as_ref() else {
+    let Some(outline) = slot.as_ref().map(|preview| &preview.outline) else {
         return;
     };
-    const E: f64 = 0.002;
-    let mut quads = Vec::new();
-    let mut lines = Vec::new();
-    for [x, y, z] in &preview.blocks {
-        let (x0, y0, z0) = (*x as f64 - E, *y as f64 - E, *z as f64 - E);
-        let (x1, y1, z1) = (
-            *x as f64 + 1.0 + E,
-            *y as f64 + 1.0 + E,
-            *z as f64 + 1.0 + E,
-        );
-        let c = |i: u8| {
-            [
-                if i & 1 == 0 { x0 } else { x1 },
-                if i & 2 == 0 { y0 } else { y1 },
-                if i & 4 == 0 { z0 } else { z1 },
-            ]
-        };
-        for face in [
-            [0, 1, 3, 2],
-            [4, 6, 7, 5],
-            [0, 4, 5, 1],
-            [2, 3, 7, 6],
-            [0, 2, 6, 4],
-            [1, 5, 7, 3],
-        ] {
-            quads.push(WorldQuad::new(
-                [c(face[0]), c(face[1]), c(face[2]), c(face[3])],
-                face_color(pulse),
-                WorldDepth::Tested,
-            ));
-        }
-        for (a, b) in [
-            (0, 1),
-            (2, 3),
-            (4, 5),
-            (6, 7),
-            (0, 2),
-            (1, 3),
-            (4, 6),
-            (5, 7),
-            (0, 4),
-            (1, 5),
-            (2, 6),
-            (3, 7),
-        ] {
-            lines.push(WorldLine::new(
-                c(a),
-                c(b),
-                0xC0FF_FFFF,
-                1.0,
-                WorldDepth::Tested,
-            ));
+    let depth = WorldDepth::Tested;
+    let color = face_color(pulse);
+    for faces in outline.faces.chunks(PREVIEW_BATCH) {
+        let quad = |corners: &[outline::Point; 4]| WorldQuad::new(*corners, color, depth);
+        if draw
+            .quads(&faces.iter().map(quad).collect::<Vec<_>>())
+            .is_err()
+        {
+            break;
         }
     }
-    let _ = draw.quads(&quads);
-    let _ = draw.lines(&lines);
+    for edges in outline.edges.chunks(PREVIEW_BATCH) {
+        let line =
+            |[from, to]: &[outline::Point; 2]| WorldLine::new(*from, *to, 0xC0FF_FFFF, 1.0, depth);
+        if draw
+            .lines(&edges.iter().map(line).collect::<Vec<_>>())
+            .is_err()
+        {
+            break;
+        }
+    }
 }
 
 /// The world transmutation rules of the current data packs, as the last reload read them.
@@ -789,6 +777,23 @@ fn recipe_of(host: &dyn Host, recipe: &Recipe) -> Option<mapper::Recipe> {
                 slots: slots(&parts)?,
             })
         }
+        // A coloured box or bundle is worth the plain one and its dye (`ShulkerRecoloringMapper`).
+        Some(RecipeRule::Transmute {
+            input,
+            material,
+            min,
+            add_count: false,
+            result,
+            ..
+        }) => {
+            let mut parts = vec![input];
+            parts.resize(1 + (*min).max(1), material);
+            Some(mapper::Recipe {
+                output: result.item.clone()?,
+                count: result.count.max(1) as u64,
+                slots: slots(&parts)?,
+            })
+        }
         // Trims, banner copies, map cloning and the other special recipes make what their
         // inputs already are: they give no value of their own.
         Some(_) => None,
@@ -839,6 +844,8 @@ fn recompute(host: &dyn ServerHost) -> Arc<BTreeMap<String, u64>> {
             }
         }
     }
+    let items = host.item_ids().iter().map(|id| id.to_string()).collect();
+    recipes.extend(mapper::copper(&items));
     let remainders = REMAINDERS
         .iter()
         .map(|(a, b)| (a.to_string(), b.to_string()))
@@ -1219,36 +1226,46 @@ fn stacks_inside(host: &dyn Host, stack: &ItemStack) -> Option<Vec<ItemStack>> {
     Some(inside)
 }
 
-/// What one of `stack` is worth, by what each item is: less for a worn tool, more for the EMC in
-/// a Klein Star and for every item in a box. None for what has no value, and for a box with an
-/// item in it that has none (`ContainerProcessor`, `BundleProcessor`).
+/// What one of `stack` is worth, by what `known` says of each item: its value, and how much it
+/// wears. Less for a worn tool, more for the EMC in a Klein Star and for every item in a box. None
+/// for what has no value, and for a box with an item in it that has none (`ContainerProcessor`,
+/// `BundleProcessor`).
+fn worth(
+    host: &dyn Host,
+    known: &dyn Fn(ItemKey) -> Option<(u64, u32)>,
+    stack: &ItemStack,
+    deeper: u32,
+) -> Option<u64> {
+    let (value, wears) = known(stack.item())?;
+    let mut all = rules::stack_value(value, 1, stack.damage(), wears)
+        .saturating_add(klein::held(stack).unwrap_or(0));
+    for inside in stacks_inside(host, stack)? {
+        let one = worth(host, known, &inside, deeper.checked_sub(1)?)?;
+        all = all.saturating_add(one.saturating_mul(u64::from(inside.count())));
+    }
+    (all > 0).then_some(all)
+}
+
+/// `worth` by the values `value` knows.
 fn one_value(
     host: &dyn Host,
     value: &dyn Fn(&str) -> Option<u64>,
     stack: &ItemStack,
 ) -> Option<u64> {
-    fn within(
-        host: &dyn Host,
-        value: &dyn Fn(&str) -> Option<u64>,
-        stack: &ItemStack,
-        deeper: u32,
-    ) -> Option<u64> {
-        let item = value(&stack.item().id(host).to_string())?;
-        let max_damage = host.max_damage(stack.item()).unwrap_or(0);
-        let mut all = rules::stack_value(item, 1, stack.damage(), max_damage)
-            .saturating_add(klein::held(stack).unwrap_or(0));
-        for inside in stacks_inside(host, stack)? {
-            let one = within(host, value, &inside, deeper.checked_sub(1)?)?;
-            all = all.saturating_add(one.saturating_mul(u64::from(inside.count())));
-        }
-        (all > 0).then_some(all)
-    }
-    within(host, value, stack, MOST_INSIDE)
+    let known = |item: ItemKey| {
+        let value = value(&item.id(host).to_string())?;
+        Some((value, host.max_damage(item).unwrap_or(0)))
+    };
+    worth(host, &known, stack, MOST_INSIDE)
 }
 
-/// `one_value` with the server's own values.
-fn unit_value(host: &dyn Host, values: &BTreeMap<String, u64>, stack: &ItemStack) -> Option<u64> {
-    one_value(host, &|id| values.get(id).copied(), stack)
+/// `worth` by the server's own values.
+fn unit_value(host: &dyn Host, stack: &ItemStack) -> Option<u64> {
+    let known = |item| {
+        let fact = facts::of(host, item);
+        Some((fact.value?, fact.wears))
+    };
+    worth(host, &known, stack, MOST_INSIDE)
 }
 
 fn read_emc(nbt: &Compound) -> u64 {
@@ -1403,49 +1420,59 @@ impl BlockPart for Condenser {
 
 impl Condenser {
     /// One tick's work.
-    fn work(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        let values = server_values();
-        let host: &dyn Host = &*host;
-        let target_id = read_target(&event.entity.nbt);
-        if let Ok(mut all) = CONDENSERS.lock() {
-            let seen = (SERVER_TICKS.load(Ordering::Relaxed), target_id.clone());
-            all.get_or_insert_with(HashMap::new).insert(event.pos, seen);
-        }
-        let target = target_id.as_deref().and_then(|id| item_key(host, id));
-        let target_index = target_id
-            .as_ref()
-            .and_then(|id| values.keys().position(|k| k == id));
-        let target_value = target_id.as_ref().and_then(|id| values.get(id).copied());
-        let pattern = target.map(ItemStack::of);
+    fn work(&self, host: &dyn Host, event: &mut BlockEntityTickEvent<'_>, place: Place) -> Did {
+        let id = read_target(&event.entity.nbt);
+        let target = id
+            .as_deref()
+            .map_or_else(Target::default, |id| facts::target(host, id));
+        let pattern = target.item.map(ItemStack::of);
         let slots: Vec<Option<condenser::Slot>> = event
             .entity
             .items
             .iter()
             .map(|stack| {
                 stack.as_ref().map(|stack| condenser::Slot {
-                    id: stack.item().id(host).to_string(),
                     count: stack.count(),
-                    max: host.max_stack_size(stack.item()).unwrap_or(64),
-                    value: unit_value(host, &values, stack),
+                    max: facts::of(host, stack.item()).stacks,
+                    value: unit_value(host, stack),
                     matches_target: pattern.as_ref().is_some_and(|t| t.is_stackable_with(stack)),
                 })
             })
             .collect();
-        let before = read_emc(&event.entity.nbt);
-        let mut stored = before.saturating_add(take_inbox(event.pos));
-        if self.second {
+        let given = flow::of(place, flow::Machine::take);
+        let mut stored = read_emc(&event.entity.nbt).saturating_add(given);
+        let did = if self.second {
             let pattern = pattern.map(|stack| {
-                let max = host.max_stack_size(stack.item()).unwrap_or(64);
+                let max = facts::of(host, stack.item()).stacks;
                 (stack, max)
             });
-            Self::work_by_stacks(event, target_value, target_index, pattern, &slots, stored);
-            return;
-        }
-        let step = condenser::step(target_value, &slots, &mut stored);
-        let data = condenser_data(target_index, stored);
-        if step == condenser::Step::default() && stored == before && event.entity.data == data {
-            *event.reply = BlockEntityTickReply::Unchanged;
-            return;
+            Self::by_stacks(event, target, pattern, &slots, &mut stored)
+        } else {
+            Self::by_items(event, target, pattern, &slots, &mut stored)
+        };
+        flow::of(place, |me| {
+            // Without a target it takes no EMC.
+            me.holds(stored, if id.is_some() { u64::MAX } else { 0 });
+            me.target = Some(id);
+        });
+        did
+    }
+
+    /// One tick of the MK1: an item becomes EMC, and a copy is made once it is paid.
+    fn by_items(
+        event: &mut BlockEntityTickEvent<'_>,
+        target: Target,
+        pattern: Option<ItemStack>,
+        slots: &[Option<condenser::Slot>],
+        stored: &mut u64,
+    ) -> Did {
+        let step = condenser::step(target.value, slots, stored);
+        let data = condenser_data(target.index, *stored);
+        if step == condenser::Step::default()
+            && *stored == read_emc(&event.entity.nbt)
+            && event.entity.data == data
+        {
+            return Did::Nothing;
         }
         let fields = &mut *event.entity;
         if let Some(i) = step.consume {
@@ -1461,22 +1488,19 @@ impl Condenser {
                 None => *slot = Some(pattern),
             }
         }
-        fields.nbt.insert(
-            "emc".into(),
-            Tag::Long(i64::try_from(stored).unwrap_or(i64::MAX)),
-        );
+        fields.nbt.insert("emc".into(), long(*stored));
         fields.data = data;
+        Did::Changed
     }
 
     /// One tick of the MK2 (`CondenserMK2BlockEntity.condense`).
-    fn work_by_stacks(
+    fn by_stacks(
         event: &mut BlockEntityTickEvent<'_>,
-        value: Option<u64>,
-        target_index: Option<usize>,
+        target: Target,
         pattern: Option<(ItemStack, u32)>,
         slots: &[Option<condenser::Slot>],
-        mut stored: u64,
-    ) {
+        stored: &mut u64,
+    ) -> Did {
         let (inputs, outputs) = slots.split_at(CONDENSER_HALF.min(slots.len()));
         let most = pattern.as_ref().map_or(0, |(_, max)| *max);
         let room_in = |slot: &Option<condenser::Slot>| match slot {
@@ -1485,13 +1509,14 @@ impl Condenser {
             Some(_) => 0,
         };
         let room = outputs.iter().map(|slot| u64::from(room_in(slot))).sum();
-        let before = read_emc(&event.entity.nbt);
-        let (mut made, eaten) = condenser::batch(value, inputs, room, &mut stored);
-        let data = condenser_data(target_index, stored);
-        let idle = made == 0 && eaten.is_none();
-        if idle && stored == before && event.entity.data == data {
-            *event.reply = BlockEntityTickReply::Unchanged;
-            return;
+        let (mut made, eaten) = condenser::batch(target.value, inputs, room, stored);
+        let data = condenser_data(target.index, *stored);
+        if made == 0
+            && eaten.is_none()
+            && *stored == read_emc(&event.entity.nbt)
+            && event.entity.data == data
+        {
+            return Did::Nothing;
         }
         let fields = &mut *event.entity;
         if let Some(i) = eaten {
@@ -1521,8 +1546,9 @@ impl Condenser {
                 made -= u64::from(count);
             }
         }
-        fields.nbt.insert("emc".into(), long(stored));
+        fields.nbt.insert("emc".into(), long(*stored));
         fields.data = data;
+        Did::Changed
     }
 }
 
@@ -1534,7 +1560,9 @@ impl BlockEntityPart for Condenser {
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let lid = lids::tick(event);
-        hurried(host, event, |host, event| self.work(host, event));
+        hurried(host, event, |host, event, place| {
+            self.work(&*host, event, place)
+        });
         if lid {
             *event.reply = BlockEntityTickReply::Changed;
         }
@@ -1546,6 +1574,7 @@ impl BlockEntityPart for Condenser {
         event: &mut BlockEntityTickPostEvent<'_>,
     ) {
         lids::tick_post(host, event.entity);
+        ticked(&*host, event.entity);
     }
 
     fn block_entity_update_tag(
@@ -1631,20 +1660,7 @@ impl BlockEntityPart for Condenser {
     }
 }
 
-/// The condensers that worked lately, by position: the tick, and the target.
-type Condensers = HashMap<[i32; 3], (u32, Option<String>)>;
-
-/// Hoppers are held to it; a condenser that is gone is forgotten after a few ticks.
-static CONDENSERS: Mutex<Option<Condensers>> = Mutex::new(None);
 static SERVER_TICKS: AtomicU32 = AtomicU32::new(0);
-
-/// The target of the condenser at `pos`, or `None` where there is no condenser.
-fn condenser_at(pos: [i32; 3]) -> Option<Option<String>> {
-    let all = CONDENSERS.lock().ok()?;
-    let (seen, target) = all.as_ref()?.get(&pos)?;
-    let since = SERVER_TICKS.load(Ordering::Relaxed).wrapping_sub(*seen);
-    (since <= 4).then(|| target.clone())
-}
 
 /// The menu of both condensers: only what has EMC goes in, and nothing where the MK2's copies
 /// come out.
@@ -1743,13 +1759,6 @@ fn slot(x: f32, y: f32) -> Option<[f32; 2]> {
     Some([x, y])
 }
 
-fn read_long(nbt: &Compound, key: &str) -> u64 {
-    match nbt.get(&key.into()) {
-        Some(Tag::Long(n)) => u64::try_from(*n).unwrap_or(0),
-        _ => 0,
-    }
-}
-
 fn long(value: u64) -> Tag {
     Tag::Long(i64::try_from(value).unwrap_or(i64::MAX))
 }
@@ -1773,14 +1782,6 @@ const FUELS: [&str; 15] = [
     "transmuta:aeternalis_fuel_block",
 ];
 
-fn fuel_chain(value: impl Fn(&str) -> Option<u64>) -> Vec<(String, u64)> {
-    collector::fuel_chain(&FUELS.map(String::from), value)
-}
-
-/// The light each collector last saw over it, by position: read after its tick, where the
-/// level is known, and used in the next.
-static LIGHTS: Mutex<Option<HashMap<[i32; 3], i32>>> = Mutex::new(None);
-
 const LOCK_BOX: [f32; 4] = [153.0, 34.0, 18.0, 18.0];
 const COLLECTOR_BAR: [f32; 4] = [62.0, 12.0, 64.0, 8.0];
 const UPGRADE_BAR: [f32; 4] = [62.0, 64.0, 64.0, 8.0];
@@ -1797,152 +1798,39 @@ fn draw_picture(draw: &mut dyn DrawContext, name: &str, [ox, oy]: [f32; 2], [w, 
     draw.sprite(&picture, [0.0, 0.0, w, h], [ox, oy, w, h], None);
 }
 
-/// A neighbour that takes EMC: its position, what it holds at most, what it held when seen, and
-/// whether it is a relay, which gets a bonus from a collector.
-#[derive(Clone, Copy)]
-struct Taker {
-    at: [i32; 3],
-    max: u64,
-    held: u64,
-    relay: bool,
-}
-
-/// The neighbours each collector and relay last saw, by position: found after its tick, where
-/// the level is known, and given to in the next.
-static TAKERS: Mutex<Option<HashMap<[i32; 3], Vec<Taker>>>> = Mutex::new(None);
-
-/// EMC given to a block and not yet added to it, by position. Given this way, and not by
-/// rewriting the neighbour's data, its menu keeps showing its numbers.
-static INBOX: Mutex<Option<HashMap<[i32; 3], u64>>> = Mutex::new(None);
-
-/// The ticks of bonus collectors gave each relay since its last tick.
-static BONUSES: Mutex<Option<HashMap<[i32; 3], u64>>> = Mutex::new(None);
-
-/// Notes the neighbours of `entity` that take EMC: a relay only if `to_relays`.
-fn look_around(host: &dyn Host, entity: BlockEntityRef, to_relays: bool) {
-    let (Some(level), Some(pos)) = (entity.level(host), entity.position(host)) else {
-        return;
-    };
-    let mut takers = Vec::new();
-    for [dx, dy, dz] in [
-        [1, 0, 0],
-        [-1, 0, 0],
-        [0, 1, 0],
-        [0, -1, 0],
-        [0, 0, 1],
-        [0, 0, -1],
-    ] {
-        let at = [pos[0] + dx, pos[1] + dy, pos[2] + dz];
-        let Some(other) = host.block_entity(level, at) else {
-            continue;
-        };
-        let Some(kind) = other.kind(host) else {
-            continue;
-        };
-        let kind = kind.id(host);
-        let Some(name) = kind.as_str().strip_prefix("transmuta:") else {
-            continue;
-        };
-        let data = other.data(host).unwrap_or_default();
-        let held = read_emc(&data);
-        let relay = collector::RELAYS.iter().find(|tier| tier.name == name);
-        let max = if name.starts_with("condenser_mk") {
-            // Without a target it takes nothing.
-            if read_target(&data).is_none() {
-                continue;
-            }
-            u64::MAX
-        } else if let Some(tier) = relay {
-            if !to_relays {
-                continue;
-            }
-            tier.max
-        } else if let Some(tier) = collector::COLLECTORS.iter().find(|tier| tier.name == name) {
-            // It takes EMC only while it has a use for it.
-            if read_long(&data, "wants") == 0 {
-                continue;
-            }
-            tier.max
-        } else if name == "dm_furnace" || name == "rm_furnace" {
-            // A furnace takes no more a tick than it burns.
-            furnace::ROOM.min(held + furnace::COST)
-        } else {
-            continue;
-        };
-        takers.push(Taker {
-            at,
-            max,
-            held,
-            relay: relay.is_some(),
-        });
-    }
-    if let Ok(mut all) = TAKERS.lock() {
-        all.get_or_insert_with(HashMap::new).insert(pos, takers);
-    }
+/// What a machine did in its tick.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Did {
+    /// Nothing, as it would if it ticked again.
+    Nothing,
+    /// Something, but it holds the same as before: there is nothing to save.
+    Unseen,
+    /// What it holds has changed.
+    Changed,
 }
 
 /// A machine's tick, and those a Watch of Flowing Time adds to it, until nothing is left to do.
 fn hurried(
     host: &mut dyn ServerHost,
     event: &mut BlockEntityTickEvent<'_>,
-    work: impl Fn(&mut dyn ServerHost, &mut BlockEntityTickEvent<'_>),
+    work: impl Fn(&mut dyn ServerHost, &mut BlockEntityTickEvent<'_>, Place) -> Did,
 ) {
-    let mut changed = false;
-    for _ in 0..=watch::bonus(event.pos) {
-        *event.reply = BlockEntityTickReply::Changed;
-        work(host, event);
-        if *event.reply == BlockEntityTickReply::Unchanged {
-            break;
-        }
-        changed = true;
-    }
-    if changed {
-        *event.reply = BlockEntityTickReply::Changed;
-    }
-}
-
-/// Gives the neighbours seen around `pos` up to `rate` of `emc`, shared alike between those that
-/// have room. A collector also gives each relay its bonus.
-fn send_out(pos: [i32; 3], emc: &mut u64, rate: u64, bonus: bool) {
-    let takers = TAKERS
-        .lock()
-        .ok()
-        .and_then(|all| all.as_ref()?.get(&pos).cloned())
-        .unwrap_or_default();
-    let had_some = *emc > 0;
-    let Ok(mut inbox) = INBOX.lock() else {
-        return;
-    };
-    let inbox = inbox.get_or_insert_with(HashMap::new);
-    let rooms: Vec<u64> = takers
-        .iter()
-        .map(|taker| {
-            let waiting = inbox.get(&taker.at).copied().unwrap_or(0);
-            taker.max.saturating_sub(taker.held.saturating_add(waiting))
-        })
-        .collect();
-    for (taker, part) in takers.iter().zip(collector::share(rate.min(*emc), &rooms)) {
-        *inbox.entry(taker.at).or_insert(0) += part;
-        *emc -= part;
-    }
-    if bonus
-        && had_some
-        && let Ok(mut bonuses) = BONUSES.lock()
-    {
-        let bonuses = bonuses.get_or_insert_with(HashMap::new);
-        for taker in takers.iter().filter(|taker| taker.relay) {
-            *bonuses.entry(taker.at).or_insert(0) += 1;
+    let place = flow::here(event.pos);
+    flow::starts(place);
+    *event.reply = BlockEntityTickReply::Unchanged;
+    for _ in 0..=watch::bonus(place) {
+        match work(host, event, place) {
+            Did::Nothing => break,
+            Did::Unseen => {}
+            Did::Changed => *event.reply = BlockEntityTickReply::Changed,
         }
     }
 }
 
-/// The EMC given to the block at `pos` since its last tick.
-fn take_inbox(pos: [i32; 3]) -> u64 {
-    INBOX
-        .lock()
-        .ok()
-        .and_then(|mut inbox| inbox.as_mut()?.remove(&pos))
-        .unwrap_or(0)
+/// After a machine's tick, when the game says in which dimension it is.
+fn ticked(host: &dyn Host, entity: BlockEntityRef) -> Option<(LevelRef, Place)> {
+    let level = entity.level(host)?;
+    Some((level, flow::ticked(level, entity.position(host)?)))
 }
 
 /// An Energy Collector: makes EMC from the light over it, upgrades the fuel in its middle
@@ -1965,97 +1853,108 @@ impl Collector {
     }
 
     /// One tick's work.
-    fn work(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+    fn work(&self, host: &dyn Host, event: &mut BlockEntityTickEvent<'_>, place: Place) -> Did {
         let tier = self.0;
         let (upgrade, output) = (tier.inputs, tier.inputs + 1);
-        let values = server_values();
-        let host: &dyn Host = &*host;
-        let chain = fuel_chain(|id| values.get(id).copied());
-        let light = LIGHTS
-            .lock()
-            .ok()
-            .and_then(|lights| lights.as_ref()?.get(&event.pos).copied())
-            .unwrap_or(0);
-        let fields = &mut *event.entity;
-        let mut parts = read_long(&fields.nbt, "light_part");
-        let made = collector::generate(light, tier.rate, &mut parts);
-        let mut emc = (read_emc(&fields.nbt) + made + take_inbox(event.pos)).min(tier.max);
-        let lock = read_target(&fields.nbt);
-        let is_fuel = |stack: &ItemStack| {
-            let id = stack.item().id(host).to_string();
-            chain.iter().any(|(fuel, _)| *fuel == id) || klein::held(stack).is_some()
+        let entity = &*event.entity;
+        let before = read_emc(&entity.nbt);
+        let (given, light, mut parts) = flow::of(place, |me| (me.take(), me.light, me.parts));
+        // Full, it makes nothing.
+        let shines = light > 0 && before < tier.max;
+        let made = if shines {
+            collector::generate(light, tier.rate, &mut parts)
+        } else {
+            0
         };
-        if fields.items[upgrade].is_none()
-            && let Some(i) =
-                (0..tier.inputs).find(|&i| fields.items[i].as_ref().is_some_and(is_fuel))
-        {
-            let slot = &mut fields.items[i];
-            let one = match &*slot {
-                Some(star) if klein::held(star).is_some() => Some(star.clone()),
-                other => other.as_ref().map(|stack| ItemStack::of(stack.item())),
+        let mut emc = (before + made + given).min(tier.max);
+        let fuels = facts::fuels(host);
+        let lock =
+            read_target(&entity.nbt).map_or_else(Target::default, |id| facts::target(host, &id));
+
+        let mut held = entity.items[upgrade].clone();
+        let mut ready = entity.items[output].clone();
+        // Where the next item to upgrade comes from.
+        let mut from = None;
+        if held.is_none() {
+            let is_fuel = |stack: &ItemStack| {
+                klein::held(stack).is_some() || fuels.iter().any(|(fuel, _)| *fuel == stack.item())
             };
-            *slot = slot.take().and_then(|stack| stack.shrink(1));
-            fields.items[upgrade] = one;
+            from = (0..tier.inputs).find(|&i| entity.items[i].as_ref().is_some_and(is_fuel));
+            held = from.and_then(|i| {
+                let stack = entity.items[i].as_ref()?;
+                Some(match klein::held(stack) {
+                    Some(_) => stack.clone(),
+                    None => ItemStack::of(stack.item()),
+                })
+            });
         }
         let mut cost = 0;
         // A star takes all the EMC until it is full, then lets it go to the neighbours.
         let mut charging = false;
-        if let Some(star) = &fields.items[upgrade]
-            && let Some(held) = klein::held(star)
+        if let Some(star) = &held
+            && let Some(inside) = klein::held(star)
         {
-            charging = klein::capacity(star.item()).is_some_and(|max| held < max);
+            charging = klein::capacity(star.item()).is_some_and(|max| inside < max);
             if let Some((star, added)) = klein::charge(star, emc.min(tier.rate)) {
                 emc -= added;
-                fields.items[upgrade] = Some(star);
+                held = Some(star);
             }
-        } else if let Some(stack) = &fields.items[upgrade] {
-            let id = stack.item().id(host).to_string();
-            let item = stack.item();
-            let next = (lock.as_deref() != Some(id.as_str()))
-                .then(|| collector::next_fuel(&chain, &id))
+        } else if let Some(item) = held.as_ref().map(ItemStack::item) {
+            let next = (lock.item != Some(item))
+                .then(|| collector::next_fuel(&fuels, item))
                 .flatten();
-            match next {
-                Some((next, step)) => {
-                    cost = step;
-                    if emc >= step
-                        && let Some(key) = item_key(host, next)
-                    {
-                        emc -= step;
-                        fields.items[upgrade] = Some(ItemStack::of(key));
-                    }
+            if let Some((next, step)) = next {
+                cost = step;
+                if emc >= step {
+                    emc -= step;
+                    held = Some(ItemStack::of(next));
                 }
-                None => {
-                    let max = host.max_stack_size(item).unwrap_or(64);
-                    let output = &mut fields.items[output];
-                    let moved = match output {
-                        None => {
-                            *output = Some(ItemStack::of(item));
-                            true
-                        }
-                        Some(out) if out.item() == item && out.count() < max => out.grow(1).is_ok(),
-                        Some(_) => false,
-                    };
-                    if moved {
-                        fields.items[upgrade] = None;
+            } else {
+                let moved = match &mut ready {
+                    None => {
+                        ready = Some(ItemStack::of(item));
+                        true
                     }
+                    Some(out) => {
+                        out.item() == item
+                            && out.count() < facts::of(host, item).stacks
+                            && out.grow(1).is_ok()
+                    }
+                };
+                if moved {
+                    held = None;
                 }
             }
         }
         if cost == 0 && !charging {
-            send_out(event.pos, &mut emc, tier.rate, true);
+            flow::give(place, &mut emc, tier.rate, true);
         }
-        let lock_index = lock
-            .as_ref()
-            .and_then(|id| values.keys().position(|k| k == id));
-        let mut data = condenser_data(lock_index, emc);
-        data.push(light);
-        data.push((cost & 0x7FFF) as i32);
-        data.push(((cost >> 15) & 0x7FFF) as i32);
+        flow::of(place, |me| {
+            me.parts = parts;
+            // It takes EMC only while it has a use for it.
+            me.holds(emc, if cost > 0 || charging { tier.max } else { 0 });
+        });
+        let mut data = condenser_data(lock.index, emc);
+        data.extend([
+            light,
+            (cost & 0x7FFF) as i32,
+            ((cost >> 15) & 0x7FFF) as i32,
+        ]);
+        let moved =
+            from.is_some() || held != entity.items[upgrade] || ready != entity.items[output];
+        if !moved && emc == before && data == entity.data {
+            return if shines { Did::Unseen } else { Did::Nothing };
+        }
+        let fields = &mut *event.entity;
+        if let Some(i) = from {
+            let slot = &mut fields.items[i];
+            *slot = slot.take().and_then(|stack| stack.shrink(1));
+        }
+        fields.items[upgrade] = held;
+        fields.items[output] = ready;
         fields.nbt.insert("emc".into(), long(emc));
-        fields.nbt.insert("light_part".into(), long(parts));
-        let wants = u64::from(cost > 0 || charging);
-        fields.nbt.insert("wants".into(), long(wants));
         fields.data = data;
+        Did::Changed
     }
 }
 
@@ -2066,7 +1965,9 @@ impl BlockEntityPart for Collector {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        hurried(host, event, |host, event| self.work(host, event));
+        hurried(host, event, |host, event, place| {
+            self.work(&*host, event, place)
+        });
     }
 
     fn block_entity_tick_post(
@@ -2074,27 +1975,25 @@ impl BlockEntityPart for Collector {
         host: &mut dyn ServerHost,
         event: &mut BlockEntityTickPostEvent<'_>,
     ) {
-        let entity = event.entity;
-        let (Some(level), Some(pos)) = (entity.level(&*host), entity.position(&*host)) else {
+        let Some((level, place)) = ticked(&*host, event.entity) else {
             return;
         };
+        let pos = place.1;
         let above = [pos[0], pos[1] + 1, pos[2]];
         let sky = level
             .brightness(&*host, LightLayer::Sky, above)
             .unwrap_or(0);
         let darken = level.get_sky_darken(&*host).unwrap_or(0);
-        if let Ok(mut lights) = LIGHTS.lock() {
-            lights
-                .get_or_insert_with(HashMap::new)
-                .insert(pos, collector::daylight(sky, darken));
-        }
-        look_around(&*host, entity, true);
+        flow::of(place, |me| me.light = collector::daylight(sky, darken));
     }
 
     fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
-        let values = server_values();
-        let chain = fuel_chain(|id| values.get(id).copied());
-        set_ghost(&*host, event, |id| chain.iter().any(|(fuel, _)| fuel == id));
+        let host = &*host;
+        let fuels = facts::fuels(host);
+        set_ghost(host, event, |id| {
+            let item = facts::target(host, id).item;
+            fuels.iter().any(|(fuel, _)| Some(*fuel) == item)
+        });
     }
 
     fn screen(&self, _host: &dyn Host, _event: &mut ScreenEvent<'_>) -> Option<Screen> {
@@ -2180,62 +2079,60 @@ impl Relay {
     }
 
     /// One tick's work.
-    fn work(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
+    fn work(&self, host: &dyn Host, event: &mut BlockEntityTickEvent<'_>, place: Place) -> Did {
         let tier = self.0;
         let (burning, charging) = (tier.inputs, tier.inputs + 1);
-        let values = server_values();
-        let host: &dyn Host = &*host;
-        let fields = &mut *event.entity;
-        let before = read_emc(&fields.nbt);
-        let bonus_ticks = BONUSES
-            .lock()
-            .ok()
-            .and_then(|mut all| all.as_mut()?.remove(&event.pos))
-            .unwrap_or(0);
-        let mut bonus_part = read_long(&fields.nbt, "bonus_part");
-        let bonus = collector::bonus(bonus_ticks, tier.bonus, &mut bonus_part);
-        let mut emc = (before + take_inbox(event.pos) + bonus).min(tier.max);
-        if fields.items[burning].is_none()
-            && let Some(i) = (0..tier.inputs).find(|&i| fields.items[i].is_some())
-        {
-            fields.items[burning] = fields.items[i].take();
+        let entity = &*event.entity;
+        let before = read_emc(&entity.nbt);
+        let given = flow::of(place, |me| {
+            let ticks = me.take_bonus();
+            me.take() + collector::bonus(ticks, tier.bonus, &mut me.parts)
+        });
+        let mut emc = (before + given).min(tier.max);
+        let mut burn = entity.items[burning].clone();
+        // The stack that burns next, when nothing does.
+        let mut from = None;
+        if burn.is_none() {
+            from = (0..tier.inputs).find(|&i| entity.items[i].is_some());
+            burn = from.and_then(|i| entity.items[i].clone());
         }
-        let mut star_changed = false;
-        let burn = &mut fields.items[burning];
         if let Some(star) = burn.as_ref().filter(|stack| klein::held(stack).is_some()) {
             // A star is emptied, not burnt.
-            let wanted = tier.rate.min(tier.max - emc);
-            if let Some((star, got)) = klein::draw(star, wanted) {
+            if let Some((star, got)) = klein::draw(star, tier.rate.min(tier.max - emc)) {
                 emc += got;
-                *burn = Some(star);
-                star_changed = true;
+                burn = Some(star);
             }
-        } else if let Some(value) = burn
+        } else if let Some(more) = burn
             .as_ref()
-            .and_then(|stack| unit_value(host, &values, stack))
-            && emc + value <= tier.max
+            .and_then(|stack| emc.checked_add(unit_value(host, stack)?))
+            .filter(|more| *more <= tier.max)
         {
-            emc += value;
-            *burn = burn.take().and_then(|stack| stack.shrink(1));
+            emc = more;
+            burn = burn.and_then(|stack| stack.shrink(1));
         }
-        send_out(event.pos, &mut emc, tier.rate, false);
-        if let Some(slot) = fields.items.get_mut(charging)
-            && let Some((star, added)) = slot
-                .as_ref()
-                .and_then(|star| klein::charge(star, emc.min(tier.rate)))
-        {
-            emc -= added;
-            *slot = Some(star);
-            star_changed = true;
-        }
+        flow::give(place, &mut emc, tier.rate, false);
+        // A relay of an old save may lack this slot.
+        let star = entity.items.get(charging).and_then(Option::as_ref);
+        let charged = star.and_then(|star| klein::charge(star, emc.min(tier.rate)));
+        emc -= charged.as_ref().map_or(0, |(_, added)| *added);
+        flow::of(place, |me| me.relays(emc, tier.max));
         let data = condenser_data(None, emc);
-        if emc == before && fields.data == data && !star_changed && bonus_ticks == 0 {
-            *event.reply = BlockEntityTickReply::Unchanged;
-            return;
+        // What it burns may leave at once: its EMC is the same, but the item is gone.
+        let moved = from.is_some() || burn != entity.items[burning] || charged.is_some();
+        if !moved && emc == before && data == entity.data {
+            return Did::Nothing;
+        }
+        let fields = &mut *event.entity;
+        if let Some(i) = from {
+            fields.items[i] = None;
+        }
+        fields.items[burning] = burn;
+        if let Some((star, _)) = charged {
+            fields.items[charging] = Some(star);
         }
         fields.nbt.insert("emc".into(), long(emc));
-        fields.nbt.insert("bonus_part".into(), long(bonus_part));
         fields.data = data;
+        Did::Changed
     }
 }
 
@@ -2246,7 +2143,9 @@ impl BlockEntityPart for Relay {
     }
 
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
-        hurried(host, event, |host, event| self.work(host, event));
+        hurried(host, event, |host, event, place| {
+            self.work(&*host, event, place)
+        });
     }
 
     fn block_entity_tick_post(
@@ -2254,7 +2153,7 @@ impl BlockEntityPart for Relay {
         host: &mut dyn ServerHost,
         event: &mut BlockEntityTickPostEvent<'_>,
     ) {
-        look_around(&*host, event.entity, false);
+        ticked(&*host, event.entity);
     }
 
     fn screen(&self, _host: &dyn Host, _event: &mut ScreenEvent<'_>) -> Option<Screen> {
@@ -2387,31 +2286,11 @@ impl ItemPart for PhilosophersStone {
         let rules = WORLD_RULES.read().ok()?.clone()?;
         let player = host.player(event.player)?;
         let level = player.level(&*host)?;
-        let sneaking = player.entity().is_shift_key_down(&*host).unwrap_or(false);
-        let (charge, mode) = stone_settings(event.player);
-        let plan = {
-            let host: &dyn Host = &*host;
-            world::plan(
-                &rules,
-                event.pos,
-                event.face,
-                mode,
-                charge,
-                sneaking,
-                |pos| {
-                    level
-                        .block_state(host, pos)
-                        .and_then(|state| host.block_state_string(state))
-                },
-                |state| host.block_state_id(state).is_some(),
-            )
-        };
+        let settings = stone_settings(event.player);
+        let plan = stone_plan(&*host, player, &rules, settings, event.pos, event.face);
         let flags = BlockUpdateFlags::NEIGHBORS | BlockUpdateFlags::CLIENTS;
         let mut changed = 0;
-        for (pos, new) in plan {
-            let Some(state) = host.block_state_id(&new) else {
-                continue;
-            };
+        for (pos, state) in plan {
             match level.set_block(host, pos, state, flags) {
                 Ok(true) => changed += 1,
                 Ok(false) => {}
@@ -3634,6 +3513,7 @@ impl Hooks for Mod {
             if let Ok(mut slot) = SERVER_VALUES.write() {
                 *slot = Some(values);
             }
+            facts::forget_all();
             BROADCAST_PENDING.store(true, Ordering::Relaxed);
         }
     }
@@ -3646,13 +3526,19 @@ impl Hooks for Mod {
         event: &mut InventoryMoveItemEvent<'_>,
     ) -> Flow {
         let copy = |target: Option<String>| target.as_deref() == Some(event.item);
-        if condenser_at(event.source).is_some_and(|target| !copy(target))
-            || condenser_at(event.destination)
+        if flow::condenser(event.source).is_some_and(|target| !copy(target))
+            || flow::condenser(event.destination)
                 .is_some_and(|target| copy(target) || !server_values().contains_key(event.item))
         {
             return Flow::Cancel;
         }
         Flow::Continue
+    }
+
+    fn level_tick_pre(&self, host: HostSide<'_>, event: &mut LevelTickPreEvent) {
+        if matches!(host, HostSide::Server(_)) {
+            flow::level_starts(event.level);
+        }
     }
 
     fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>) {
@@ -3827,6 +3713,8 @@ impl Hooks for Mod {
         if let Ok(mut slot) = SERVER_VALUES.write() {
             *slot = None;
         }
+        facts::forget_all();
+        flow::forget_all();
         table::forget_all();
     }
 
@@ -4219,6 +4107,77 @@ mod data_tests {
         assert!(CLIENT_KNOWLEDGE.read().unwrap().is_none());
         assert!(CLIENT_VALUES.read().unwrap().is_none());
         assert!(CLIENT_INCOMING.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn the_preview_is_drawn_as_far_as_the_frame_has_room() {
+        /// How many faces and edges a frame still takes.
+        struct Frame(usize, usize);
+        impl WorldDrawContext for Frame {
+            fn quads(&mut self, quads: &[WorldQuad]) -> Result<(), DrawError> {
+                let left = self.0.checked_sub(quads.len());
+                self.0 = left.ok_or(DrawError::CapacityExceeded)?;
+                Ok(())
+            }
+            fn lines(&mut self, lines: &[WorldLine]) -> Result<(), DrawError> {
+                let left = self.1.checked_sub(lines.len());
+                self.1 = left.ok_or(DrawError::CapacityExceeded)?;
+                Ok(())
+            }
+        }
+
+        let _alone = fake::alone();
+        let blocks = world::area([0; 3], [0, 1, 0], world::Mode::Cube, world::MAX_CHARGE);
+        *PREVIEW.lock().unwrap() = Some(Preview {
+            outline: outline::around(&blocks),
+            blocks,
+            result: None,
+        });
+        let left = |mut frame: Frame| {
+            draw_preview(&mut frame, None);
+            (frame.0, frame.1)
+        };
+        // The stone's largest area, which was refused whole in 1.0.0.
+        let (faces, edges) = left(Frame(4096, 4096));
+        let whole = left(Frame(4096 - faces, 4096 - edges));
+        let part = left(Frame(4096 - faces, 600));
+        let none = left(Frame(100, 100));
+        *PREVIEW.lock().unwrap() = None;
+        assert_eq!((4096 - faces, 4096 - edges), (486, 972));
+        assert_eq!(whole, (0, 0));
+        assert_eq!(part, (0, 600 - PREVIEW_BATCH));
+        assert_eq!(none, (100, 100));
+    }
+
+    #[test]
+    fn a_dyed_box_is_worth_the_box_and_its_dye() {
+        let _alone = fake::alone();
+        fake::play(9201, |game| {
+            // As data/minecraft/recipe/red_shulker_box.json, with an item of the tests' game for
+            // the dye; and as map_cloning.json, which makes one more of what it takes.
+            let of = |output: &str, add_count| {
+                let list = |id: &str| Ingredient::of(vec![format!("minecraft:{id}")]);
+                let mut recipe = Recipe::new("x:y", "minecraft:crafting_transmute", Arc::default());
+                recipe.rule = Some(RecipeRule::Transmute {
+                    input: list("shulker_box"),
+                    material: list("redstone"),
+                    min: 1,
+                    max: 1,
+                    add_count,
+                    result: RecipeTemplate::new(Some(output.into()), 1, None),
+                });
+                recipe_of(&*game, &recipe)
+            };
+            let slots = ["minecraft:shulker_box", "minecraft:redstone"].map(|id| vec![id.into()]);
+            let red = "minecraft:red_shulker_box";
+            let made = mapper::Recipe {
+                output: red.into(),
+                count: 1,
+                slots: slots.into(),
+            };
+            assert_eq!(of(red, false), Some(made));
+            assert_eq!(of("minecraft:shulker_box", true), None);
+        });
     }
 
     #[test]

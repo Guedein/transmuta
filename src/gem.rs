@@ -159,7 +159,7 @@ fn condense(
         own,
         only_listed: only_listed(gem),
         listed: &|held: &Held| list.iter().any(|stack| same(stack, &held.stack)),
-        value: &|held: &Held| unit_value(host, &values, &held.stack).unwrap_or(0),
+        value: &|held: &Held| unit_value(host, &held.stack).unwrap_or(0),
     };
     let meal = density::condense(&mut held, &diet, &target, worth, &mut stored);
     if meal.eaten.is_none() && !meal.made {
@@ -649,9 +649,8 @@ fn answer(
             let menu = host.menu(event.uuid, event.window).ok_or("no menu")?;
             menu.cursor().stack(host)
         };
-        let values = server_values();
         let chosen = chosen
-            .filter(|stack| unit_value(&*host, &values, stack).is_some())
+            .filter(|stack| unit_value(&*host, stack).is_some())
             .map(|stack| Held::of(&*host, stack).with(1).stack);
         let old = list(&*host, &gem);
         let new = listed_after(&old, place.filter(|_| on_list), chosen, same);

@@ -1,0 +1,55 @@
+{
+  "comment": "Written for the Horizon port: what defaults.json says in a way that no longer works. Minecraft 26.4.1 has emptied the tag minecraft:tall_flowers, so its flowers are named here; and mud is dirt with a water bottle that gives its glass back, which leaves the water.",
+  "groups": {
+    "mud": {
+      "conversions": [
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "minecraft:dirt"
+            },
+            {
+              "type": "transmuta:fluid",
+              "amount": 333,
+              "tag": "minecraft:water"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:mud"
+          }
+        }
+      ]
+    }
+  },
+  "values": {
+    "before": [
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:lilac"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:peony"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:pitcher_plant"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:rose_bush"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:sunflower"
+      }
+    ]
+  }
+}
