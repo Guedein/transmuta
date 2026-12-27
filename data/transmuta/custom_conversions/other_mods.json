@@ -1,0 +1,2902 @@
+{
+  "comment": "Highest worth of what other mods' worlds and mobs give. A recipe of the mod can lower it; it never touches an item of Minecraft.",
+  "values": {
+    "other_mods": [
+      {
+        "type": "transmuta:item",
+        "tag": "c:stripped_logs",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:stripped_woods",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:eggs",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:mushrooms",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "minecraft:flowers",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:crops",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/fruit",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/berry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/vegetable",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/vegetables",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/raw_meat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/raw_meats",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/cooked_meat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/cooked_meats",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/raw_fish",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/raw_fishes",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/cooked_fish",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:foods/cooked_fishes",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:leathers",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:stones",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:cobblestones",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "minecraft:dirt",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "minecraft:stone_crafting_materials",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:netherracks",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:end_stones",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:sands",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gravels",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gems",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/iron",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/iron",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/iron",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/iron",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/iron",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/gold",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/gold",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/gold",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/gold",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/gold",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/copper",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/copper",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/copper",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/copper",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/copper",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/tin",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/tin",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/tin",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/tin",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/tin",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/tin",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/zinc",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/zinc",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/zinc",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/zinc",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/zinc",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/zinc",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/brass",
+        "emc_value": 192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/brass",
+        "emc_value": 192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/brass",
+        "emc_value": 192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/brass",
+        "emc_value": 96
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/brass",
+        "emc_value": 768
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/brass",
+        "emc_value": 96
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/bronze",
+        "emc_value": 160
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/bronze",
+        "emc_value": 160
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/bronze",
+        "emc_value": 160
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/bronze",
+        "emc_value": 80
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/bronze",
+        "emc_value": 640
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/bronze",
+        "emc_value": 80
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/silver",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/silver",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/silver",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/silver",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/silver",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/silver",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/lead",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/lead",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/lead",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/lead",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/lead",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/lead",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/osmium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/osmium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/osmium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/osmium",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/osmium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/osmium",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/nickel",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/nickel",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/nickel",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/nickel",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/nickel",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/nickel",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/aluminum",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/aluminum",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/aluminum",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/aluminum",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/aluminum",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/aluminum",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/platinum",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/platinum",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/platinum",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/platinum",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/platinum",
+        "emc_value": 16384
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/platinum",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/uranium",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/uranium",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/uranium",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/uranium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/uranium",
+        "emc_value": 16384
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/uranium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/steel",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/steel",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/steel",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/steel",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/steel",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/steel",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/electrum",
+        "emc_value": 1280
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/electrum",
+        "emc_value": 1280
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/electrum",
+        "emc_value": 1280
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/electrum",
+        "emc_value": 640
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/electrum",
+        "emc_value": 5120
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/electrum",
+        "emc_value": 640
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/invar",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/invar",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/invar",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/invar",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/invar",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/invar",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/constantan",
+        "emc_value": 576
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/constantan",
+        "emc_value": 576
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/constantan",
+        "emc_value": 576
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/constantan",
+        "emc_value": 288
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/constantan",
+        "emc_value": 2304
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/constantan",
+        "emc_value": 288
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/iridium",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/iridium",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/iridium",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/iridium",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/iridium",
+        "emc_value": 32768
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/iridium",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/cobalt",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/cobalt",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/cobalt",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/cobalt",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/cobalt",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/cobalt",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/titanium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/titanium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/titanium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/titanium",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/titanium",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/titanium",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/tungsten",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/tungsten",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/tungsten",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/tungsten",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/tungsten",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/tungsten",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/lithium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:ingots/lithium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/lithium",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/lithium",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/lithium",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/lithium",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/netherite",
+        "emc_value": 57344
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:plates/netherite",
+        "emc_value": 57344
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:rods/netherite",
+        "emc_value": 28672
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gears/netherite",
+        "emc_value": 229376
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:wires/netherite",
+        "emc_value": 28672
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/coal",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/sulfur",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:silicon",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/charcoal",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/wood",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/salt",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/ash",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/diamond",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/emerald",
+        "emc_value": 16384
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/quartz",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gems/certus_quartz",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gems/fluorite",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gems/black_quartz",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/lapis",
+        "emc_value": 864
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/obsidian",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/ender_pearl",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:dusts/ender",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "tag": "c:gems/lapis",
+        "emc_value": 864
+      },
+      {
+        "type": "transmuta:item",
+        "id": "create:asurine",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "create:crimsite",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "create:limestone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "create:ochrum",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "create:veridium",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:silver_ingot",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:cattails",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:purple_lupine",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:magenta_lupine",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:blue_lupine",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:white_lupine",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:necoium_ingot",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:deepsoil",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:deepturf_block",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:ashen_deepturf_block",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:frozen_deepturf_block",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:electrostatic_dust",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:titanium_chitin_composite",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "voltz:ardite_ingot",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "voltz:cobalt_ingot",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "voltz:yellow_cake",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:black_quartz",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:rice",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:canola",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:canola_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:flax_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "actuallyadditions:coffee_beans",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:redcurrant",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:whitecurrant",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:blackcurrant",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:elderberry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:nightshade",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:verdant_sprig",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:old_root",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:oak_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:birch_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:spruce_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:jungle_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:acacia_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:dark_oak_bark",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:dragons_eye",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "rootsclassic:infernal_bulb",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:smogstem_log",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:stripped_smogstem_log",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:blood_mushroom",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:indigo_mushroom",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:veil_mushroom",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:ink_mushroom",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:puff_mushroom",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:ditchbulb",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:underbeans",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:droopvine_item",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:glitterkelp",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:gloomgourd",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:dreadrock",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:shiverstone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:tremblecrust",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:sediment",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:deepturf",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "undergarden:depthrock_pebbles",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:cobbled_voidstone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:cobbled_grimstone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:eternal_ice",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:haze_ice",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:nightfall_dirt",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:nightfall_mud",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:twilight_sand",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:dusted_gravel",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:starlit_diamond",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:malarite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "eternal_starlight:saltpeter_powder",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "powah:dry_ice",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:straw",
+        "emc_value": 24
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:tree_bark",
+        "emc_value": 11
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:onion",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:cabbage",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:tomato",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:rice",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:cabbage_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:cabbage_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:tomato_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:rice_panicle",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "farmersdelight:ham",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:raw_cinnamon",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:asparagus",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:peanut",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:sweet_potato",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:chili_pepper",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:ground_salt",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:salt_rock",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "expandeddelight:cheese_wheel",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:raw_lithium_salts",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:scrap_metal",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:heavy_sap_bottle",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:salt_gland",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:osmolyte_glycerol",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:potable_water_bottle",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:trehalose_sugar",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:chitinolytic_fungus",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:cryo_xerophilic_lichen",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:ancient_reed",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:electrified_sand",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:piezo_quartz_shard",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:fulgurite_glass",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:copper_coil",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:gallium_ingot",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:sandworm_chitin",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:sandworm_tooth",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:radioprotective_melanin",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:neuroactive_alkaloids",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:seismic_scorpion_stinger",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "sandstorm:chitosan_extract",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:ruby",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:carnelian",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:topaz",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:citrine",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:peridot",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:turquoise",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:aquamarine",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:sapphire",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:tanzanite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:iolite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:heliodor",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:opal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:pearl",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:garnet",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:moldavite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:alexandrite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:kyanite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:rose_quartz",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:ammolite",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:black_diamond",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "id": "silentgems:white_diamond",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:datura",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:datura_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:tallow",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:pitaya",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:cursed_honey",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "occultism:research_fragment_dust",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mysticalagriculture:inferium_essence",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:black_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:blue_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:white_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:red_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:yellow_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:green_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:pink_apricorn",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:red_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:blue_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:cyan_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:green_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:pink_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:white_mint_leaf",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:medicinal_leek",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:vivichoke",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:hearty_grains",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:galarica_nuts",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:energy_root",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:big_root",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:revival_herb",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:moomoo_milk",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:mental_herb",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:white_herb",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:normal_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:fire_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:water_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:grass_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:electric_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:ice_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:fighting_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:poison_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:ground_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:flying_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:psychic_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:bug_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:rock_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:ghost_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:dragon_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:dark_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:steel_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:fairy_gem",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:fire_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:water_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:thunder_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:leaf_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:ice_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:moon_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:sun_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:shiny_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:dusk_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:dawn_stone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:tumblestone",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:black_tumblestone",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "cobblemon:sky_tumblestone",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:chalk",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:argillite",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:peat_dirt",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:silt_dirt",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:volcanic_ash",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:clover",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:hyacinth_bloom",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:prismoss_sprout",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "regions_unexplored:duskmelon_slice",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:redwood_log",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:stripped_redwood_log",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:redwood_wood",
+        "emc_value": 32
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:onyx",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:sulphur",
+        "emc_value": 192
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:cotton",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:hops",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:kiwi",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:cherries",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:thornbloom_pear",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:glowlily_bulb",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:raw_venison",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "clutter:raw_venison_ribs",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:voidium_ingot",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:infernium_ingot",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:stellarite_ingot",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:infernium_dust",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:voidium_dust",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "vastdepths:stellarite_dust",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:cobbled_wyvstone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:cobbled_deep_wyvstone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:silver_sand",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:tall_wyvgrass",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:hide",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:fur",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:reptile_hide",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:big_cat_claw",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:cave_scorpion_sting",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:dirt_scorpion_sting",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:fire_scorpion_sting",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:frost_scorpion_sting",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:undead_scorpion_sting",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_rat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_turtle",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_ostrich",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_turkey",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_crab",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_duck",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:raw_venison",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:shark_tooth",
+        "emc_value": 96
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:ancient_silver_scrap",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:unicorn_horn",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:heart_of_undead",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:heart_of_darkness",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mocreatures_horizon:heart_of_fire",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:shulker_meat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:enderman_gristle",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:raw_ender_mite_meat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:dragon_leg",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:raw_dragon_meat",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:chorus_succulent",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ends_delight:dragon_tooth",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:strider_slice",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:hoglin_loin",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:hoglin_hide",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:hoglin_ear",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:propelpearl",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "nethersdelight:propelplant_cane",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "oceansdelight:tentacles",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "oceansdelight:guardian",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "oceansdelight:elder_guardian_slab",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "oceansdelight:squid_rings",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:certus_quartz_crystal",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:charged_certus_quartz_crystal",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:silicon_press",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:logic_processor_press",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:calculation_processor_press",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:engineering_processor_press",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:ender_dust",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:silicon",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:printed_silicon",
+        "emc_value": 128
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:printed_logic_processor",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:printed_calculation_processor",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:printed_engineering_processor",
+        "emc_value": 8192
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:logic_processor",
+        "emc_value": 2240
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:calculation_processor",
+        "emc_value": 448
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:engineering_processor",
+        "emc_value": 8384
+      },
+      {
+        "type": "transmuta:item",
+        "id": "ae2:matter_ball",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_dirt",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_dirt_path",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_grass",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_stone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_cobblestone",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragon_ice",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_splinters",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragon_ice_spikes",
+        "emc_value": 1
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:frozen_gravel",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:fire_dragon_flesh",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:ice_dragon_flesh",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_red",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_blue",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_green",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_bronze",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_gray",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_white",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_sapphire",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonscales_silver",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonbone",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:fire_dragon_blood",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:ice_dragon_blood",
+        "emc_value": 4096
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:fire_dragon_heart",
+        "emc_value": 32768
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:ice_dragon_heart",
+        "emc_value": 32768
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragon_skull_fire",
+        "emc_value": 32768
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragon_skull_ice",
+        "emc_value": 32768
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_red",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_green",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_bronze",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_gray",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_blue",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_white",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_sapphire",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_silver",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_electric",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_amethyst",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_copper",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "iceandfire:dragonegg_black",
+        "emc_value": 65536
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:peridot",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:jade",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:sapphire",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:topaz",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:ruby",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:ametrine",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:citrine",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:aquamarine",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:peridot_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:jade_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:sapphire_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:topaz_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:ruby_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:ametrine_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:citrine_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "mythicupgrades:aquamarine_crystal_shard",
+        "emc_value": 512
+      },
+      {
+        "type": "transmuta:item",
+        "id": "spelunkery:nephrite_chunk",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "spelunkery:raw_nephrite",
+        "emc_value": 256
+      },
+      {
+        "type": "transmuta:item",
+        "id": "spelunkery:rock_salt",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "spelunkery:salt",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "spelunkery:eggplant",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "things:gleaming_powder",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:rye",
+        "emc_value": 24
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:barley",
+        "emc_value": 24
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:flax",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:rye_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:barley_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:flax_seeds",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:fur",
+        "emc_value": 64
+      },
+      {
+        "type": "transmuta:item",
+        "id": "realistic_survival:salt",
+        "emc_value": 8
+      },
+      {
+        "type": "transmuta:item",
+        "id": "useful_armory:shadowore",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "useful_armory:aquiteore",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "useful_armory:colosifiteore",
+        "emc_value": 1024
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:termurium_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:amber_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:marine_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:rubium_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:agate_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:citrium_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:darium_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "infinity_nexus_miner:demetrium_crystal",
+        "emc_value": 2048
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:plant_fiber",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:flint_flake",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:basalt_chunk",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:limestone_chunk",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:sandstone_chunk",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:obsidian_shard",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:flint_blade",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:obsidian_blade",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:birch_bark",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:cattail_head",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:tinder_fungus",
+        "emc_value": 4
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:wild_fig",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:wild_yam",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:wild_taro",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:wild_strawberry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:blackberry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:hazelnut",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:lingonberry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:cranberry",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:prickly_pear",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:pine_nuts",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:cattail_rhizome",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:item",
+        "id": "civilization:river_clam",
+        "emc_value": 16
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:hydrogen",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:oxygen",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:chlorine",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:water_vapor",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:brine",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "c:brine",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "c:ethene",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:sodium",
+        "emc_value": "free"
+      },
+      {
+        "type": "transmuta:fluid",
+        "id": "mekanism:ethene",
+        "emc_value": "free"
+      }
+    ]
+  }
+}

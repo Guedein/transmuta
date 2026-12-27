@@ -54,6 +54,9 @@ pub struct ConversionFile {
     pub after: Vec<(Node, Fixed)>,
     /// `values.conversion`: values pegged to other values.
     pub value_conversions: Vec<ValueConversion>,
+    /// `values.other_mods`: the most that things of other mods are worth. A recipe may lower it,
+    /// and it never touches an item of Minecraft or of this mod.
+    pub other_mods: Vec<(Node, Fixed)>,
     /// Entries this port can't use yet (component-specific values such as one goat horn's
     /// instrument), counted so the log can say how many were left out.
     pub skipped: usize,
@@ -87,6 +90,9 @@ pub fn parse_file(text: &str) -> Result<ConversionFile, String> {
         }
         if let Some(after) = values.get("after") {
             parse_values(after, &mut file.after, &mut file.skipped);
+        }
+        if let Some(others) = values.get("other_mods") {
+            parse_values(others, &mut file.other_mods, &mut file.skipped);
         }
         if let Some(list) = values.get("conversion").and_then(Value::as_array) {
             for entry in list {
@@ -255,6 +261,11 @@ fn qualified(id: &str) -> Option<String> {
 /// Whether a node is a plain item (not a tag, a fake or a fluid).
 pub fn is_item(node: &str) -> bool {
     !node.starts_with(TAG) && !node.starts_with(FAKE) && !node.starts_with(FLUID)
+}
+
+/// Whether a node is an item of another mod.
+pub fn is_other_mods(node: &str) -> bool {
+    is_item(node) && !node.starts_with("minecraft:") && !node.starts_with("transmuta:")
 }
 
 #[cfg(test)]

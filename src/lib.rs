@@ -28,6 +28,7 @@ mod klein;
 mod lids;
 #[cfg(test)]
 mod machine_tests;
+mod machines;
 pub mod mapper;
 mod nature;
 mod nova;
@@ -54,7 +55,7 @@ use facts::Target;
 use flow::Place;
 use mod_api::*;
 use rules::Knowledge;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
@@ -800,6 +801,77 @@ fn recipe_of(host: &dyn Host, recipe: &Recipe) -> Option<mapper::Recipe> {
     }
 }
 
+/// `tag_members`, asked of the game only once for each tag.
+fn known_members(
+    host: &dyn Host,
+    tag: &str,
+    seen: &mut HashMap<String, Vec<String>>,
+) -> Vec<String> {
+    if let Some(list) = seen.get(tag) {
+        return list.clone();
+    }
+    let list = tag_members(host, tag);
+    seen.insert(tag.to_string(), list.clone());
+    list
+}
+
+/// The recipe of another mod's machine, or None when some of it is unclear or not in the game.
+fn machine_of(
+    host: &dyn Host,
+    file: &serde_json::Value,
+    items: &BTreeSet<String>,
+    seen: &mut HashMap<String, Vec<String>>,
+) -> Option<mapper::MachineRecipe> {
+    let kind = file.get("type")?.as_str()?;
+    if !kind.contains(':') || kind.starts_with("minecraft:") {
+        return None;
+    }
+    let machine = machines::read(file)?;
+    let mut slots = Vec::new();
+    for (input, amount) in machine.inputs {
+        let mut slot = match input {
+            machines::Input::Fluid(id) => vec![format!("{}{id}", conversions::FLUID)],
+            machines::Input::Json(json) => item_ids(host, &host.recipe_ingredient(&json).ok()??),
+            machines::Input::Any(names) => {
+                let mut all = Vec::new();
+                for name in names {
+                    match name.strip_prefix(TAG) {
+                        Some(tag) => all.extend(known_members(host, tag, seen)),
+                        None => all.extend(items.contains(&name).then_some(name)),
+                    }
+                }
+                all
+            }
+        };
+        slot.sort();
+        slot.dedup();
+        if slot.is_empty() {
+            return None;
+        }
+        slots.push((slot, amount));
+    }
+    let mut outputs = Vec::new();
+    for (place, output) in machine.outputs.into_iter().enumerate() {
+        let node = if output.fluid {
+            Some(format!("{}{}", conversions::FLUID, output.id))
+        } else if let Some(tag) = output.id.strip_prefix(TAG) {
+            // A tag of several items doesn't say which one comes out.
+            match known_members(host, tag, seen).as_slice() {
+                [only] => Some(only.clone()),
+                _ => None,
+            }
+        } else {
+            items.contains(&output.id).then_some(output.id)
+        };
+        match node {
+            Some(node) => outputs.push((node, output.count, output.chance)),
+            None if place == 0 => return None,
+            None => {}
+        }
+    }
+    Some(mapper::MachineRecipe { slots, outputs })
+}
+
 /// Works the values out again from the current files, recipes and tags.
 fn recompute(host: &dyn ServerHost) -> Arc<BTreeMap<String, u64>> {
     let files = FILES
@@ -836,16 +908,41 @@ fn recompute(host: &dyn ServerHost) -> Arc<BTreeMap<String, u64>> {
     }
 
     furnace::learn(host);
+    let items: BTreeSet<String> = host.item_ids().iter().map(|id| id.to_string()).collect();
+    let mut seen = tags.clone();
     let mut recipes = Vec::new();
-    for kind in RECIPE_TYPES {
+    let mut machines = Vec::new();
+    let kinds = host.recipe_types();
+    let others = kinds
+        .iter()
+        .map(String::as_str)
+        .filter(|kind| !kind.starts_with("minecraft:"));
+    for kind in RECIPE_TYPES.into_iter().chain(others) {
         for recipe in host.recipes_of_type(kind).iter() {
-            if let Some(recipe) = recipe_of(host, recipe) {
+            let known = if RECIPE_TYPES.contains(&kind) {
+                recipe_of(host, recipe).filter(|recipe| !recipe.slots.is_empty())
+            } else {
+                None
+            };
+            if let Some(recipe) = known {
                 recipes.push(recipe);
+            } else if let Some(machine) = machine_of(host, &recipe.json, &items, &mut seen) {
+                machines.push(machine);
             }
         }
     }
-    let items = host.item_ids().iter().map(|id| id.to_string()).collect();
     recipes.extend(mapper::copper(&items));
+    let mut members = |tag: &str| known_members(host, tag, &mut seen);
+    let worthless = ["c:ores", "c:raw_materials"]
+        .into_iter()
+        .flat_map(&mut members)
+        .collect();
+    let ceiling_tags = files
+        .iter()
+        .flat_map(|file| &file.other_mods)
+        .filter_map(|(node, _)| node.strip_prefix(TAG))
+        .map(|tag| (tag.to_string(), members(tag)))
+        .collect();
     let remainders = REMAINDERS
         .iter()
         .map(|(a, b)| (a.to_string(), b.to_string()))
@@ -857,14 +954,19 @@ fn recompute(host: &dyn ServerHost) -> Arc<BTreeMap<String, u64>> {
         tags: &tags,
         remainders: &remainders,
         custom: &custom,
+        machines: &machines,
+        worthless: &worthless,
+        items: &items,
+        ceiling_tags: &ceiling_tags,
     });
     log_later(
         ConsoleLevel::Info,
         format!(
-            "{} items have an EMC value ({} conversion files, {} recipes)",
+            "{} items have an EMC value ({} conversion files, {} recipes, {} of other mods' machines)",
             values.len(),
             files.len(),
-            recipes.len()
+            recipes.len(),
+            machines.len()
         ),
     );
     Arc::new(values)

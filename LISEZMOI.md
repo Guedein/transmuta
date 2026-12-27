@@ -48,7 +48,9 @@ Les principales différences :
 - les images sont celles de ce mod, et les sons sont ceux du jeu ;
 - l’éclair et l’explosion de l’armure de gemme sont éteints au départ, et s’allument dans Options > Mods ;
 - le tome de connaissance peut toujours se fabriquer en survie ;
-- la commande `showbag`, certains réglages et la compatibilité avec d’autres mods (JEI, Curios…) ne sont pas là.
+- la commande `showbag`, certains réglages et les liens avec JEI ou Curios ne sont pas là ;
+- les objets des autres mods reçoivent une valeur EMC tout seuls quand leurs recettes sont claires ; sinon ils n’en ont
+  pas, et on peut leur en donner une avec `/transmuta setemc`.
 
 La liste complète est [en anglais](README.md#differences-from-the-original), et les preuves de chaque point sont dans
 [PORT.md](PORT.md).

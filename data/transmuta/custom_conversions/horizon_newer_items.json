@@ -1,0 +1,203 @@
+{
+  "comment": "Written for the Horizon port, not from ProjectE: values for the items Minecraft has gained since the version ProjectE's defaults were written for. Each follows the closest older item (cinnabar as granite, resin as honeycomb, eggs as the egg, armour as eight of its material). The sulfur block and all that is cut or crafted from these get theirs from the recipes. A copper golem statue is worth the two ingots a golem drops on average, so waking statues to kill the golems makes no EMC. Ores, raw metals, buckets of mobs and explorer maps have none on purpose.",
+  "groups": {
+    "newer_armor": {
+      "conversions": [
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "amount": 8,
+              "tag": "c:ingots/copper"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:copper_horse_armor"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "amount": 8,
+              "tag": "c:ingots/copper"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:copper_nautilus_armor"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "amount": 8,
+              "tag": "c:ingots/iron"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:iron_nautilus_armor"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "amount": 8,
+              "tag": "c:ingots/gold"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:golden_nautilus_armor"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "amount": 8,
+              "tag": "c:gems/diamond"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "minecraft:diamond_nautilus_armor"
+          }
+        }
+      ]
+    }
+  },
+  "values": {
+    "before": [
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:cinnabar"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 4,
+        "id": "minecraft:sulfur_spike"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:resin_clump"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 12,
+        "id": "minecraft:pale_moss_block"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 8,
+        "id": "minecraft:pale_hanging_moss"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 1,
+        "id": "minecraft:bush"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 1,
+        "id": "minecraft:short_dry_grass"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 1,
+        "id": "minecraft:tall_dry_grass"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 1,
+        "id": "minecraft:red_shrub"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:firefly_bush"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:wildflowers"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:cactus_flower"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:shelf_mushroom"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:blue_egg"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:brown_egg"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 1,
+        "id": "minecraft:brittle_ice"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 4,
+        "id": "minecraft:icicle"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:ice_ball"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 32,
+        "id": "minecraft:ice_crystal"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 16,
+        "id": "minecraft:chiseled_soulshale"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 256,
+        "id": "minecraft:copper_golem_statue"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 2048,
+        "id": "minecraft:music_disc_tears"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 2048,
+        "id": "minecraft:music_disc_lava_chicken"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 6144,
+        "id": "minecraft:music_disc_bounce"
+      },
+      {
+        "type": "transmuta:item",
+        "emc_value": 6144,
+        "id": "minecraft:music_disc_flurry"
+      }
+    ]
+  }
+}

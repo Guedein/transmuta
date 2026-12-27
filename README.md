@@ -171,7 +171,13 @@ What was played in the game, and with which version, is in [PORT.md](PORT.md) wi
   set with `/transmuta setemc` are in config/transmuta/custom_emc.json, in a simpler form than ProjectE's.
   B243: `/transmuta dumpmissingemc` runs on the server and lists every item without a value.
 - B244: twelve of ProjectE's settings are on the mod's page of Options > Mods. They belong to the player, not to a world.
-- Left out: B26 `/transmuta showbag` and ProjectE's other settings, B27 compatibility with other mods (JEI, Curios...).
+- B253: items newer than ProjectE's own values (cinnabar, sulfur, resin, pale moss, nautilus armor...) have values chosen
+  for this port, close to those of the nearest older items.
+- B254: items of other mods get values from their recipes, their machines' recipes, the common `c:` tags and a list of
+  basic materials. When a recipe is unclear, or an item would give more EMC than it costs, the item has no value. A
+  pack maker can add values with `data/<namespace>/custom_conversions/*.json`, a player with `/transmuta setemc`.
+- Left out: B26 `/transmuta showbag` and ProjectE's other settings, B27 working with JEI, Curios and other mods beyond
+  EMC values.
 
 ## Building
 
