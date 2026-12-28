@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "transmuta:dark_compressed_collector",
+    "L": "transmuta:dark_emc_link",
+    "R": "transmuta:dark_relay"
+  },
+  "pattern": [
+    "CLC",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:dark_power_flower"
+  }
+}

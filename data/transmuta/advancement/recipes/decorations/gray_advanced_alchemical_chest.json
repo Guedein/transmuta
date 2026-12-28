@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_bag": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:gray_alchemical_bag"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:gray_advanced_alchemical_chest"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bag"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:gray_advanced_alchemical_chest"
+    ]
+  }
+}

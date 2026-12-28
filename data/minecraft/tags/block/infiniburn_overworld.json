@@ -3,6 +3,18 @@
   "values": [
     "transmuta:alchemical_coal_block",
     "transmuta:mobius_fuel_block",
-    "transmuta:aeternalis_fuel_block"
+    "transmuta:aeternalis_fuel_block",
+    "transmuta:magenta_fuel_block",
+    "transmuta:pink_fuel_block",
+    "transmuta:purple_fuel_block",
+    "transmuta:violet_fuel_block",
+    "transmuta:blue_fuel_block",
+    "transmuta:cyan_fuel_block",
+    "transmuta:green_fuel_block",
+    "transmuta:lime_fuel_block",
+    "transmuta:yellow_fuel_block",
+    "transmuta:orange_fuel_block",
+    "transmuta:white_fuel_block",
+    "transmuta:fading_fuel_block"
   ]
 }

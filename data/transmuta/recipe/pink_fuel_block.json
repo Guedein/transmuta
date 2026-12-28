@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:pink_fuel_block"
+  }
+}

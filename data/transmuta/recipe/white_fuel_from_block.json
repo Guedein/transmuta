@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:white_fuel_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "transmuta:white_fuel"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "transmuta:pink_compressed_collector",
+    "L": "transmuta:pink_emc_link",
+    "R": "transmuta:pink_relay"
+  },
+  "pattern": [
+    "CLC",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:pink_power_flower"
+  }
+}

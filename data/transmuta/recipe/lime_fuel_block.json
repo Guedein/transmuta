@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:lime_fuel_block"
+  }
+}

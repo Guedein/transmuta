@@ -1024,7 +1024,7 @@ pub fn spend(host: &mut dyn ServerHost, player: PlayerRef, slot: u32, cost: u64)
 }
 
 /// Burns `need` EMC of the player's stars or fuel (`EMCHelper.consumePlayerFuel`): what a fuel
-/// gives too much is lost.
+/// gives too much is lost, so the costly ones are left alone.
 pub fn burn_fuel(host: &mut dyn ServerHost, player: PlayerRef, need: u64) -> bool {
     pay(host, player, None, need, need)
 }
@@ -1069,6 +1069,7 @@ fn pay(
             .iter()
             .filter(|(_, stack)| FUELS.contains(&stack.item().id(&*host).to_string().as_str()))
             .filter_map(|(n, stack)| Some((*n, stack.count(), unit_value(&*host, stack)?)))
+            .filter(|(_, _, value)| slot.is_some() || *value <= pull::TREASURE)
             .collect();
         let Some((taken, got)) = pull::burn(need - held, &fuels) else {
             return false;

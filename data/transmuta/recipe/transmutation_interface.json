@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "transmuta:final_emc_link",
+    "C": "transmuta:condenser_mk2",
+    "S": "transmuta:final_star_shard"
+  },
+  "pattern": [
+    "LCL",
+    "CSC",
+    "LCL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:transmutation_interface"
+  }
+}

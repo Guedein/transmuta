@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "O": "#c:obsidians",
+    "A": "transmuta:aeternalis_fuel_block",
+    "S": "#c:glass_blocks"
+  },
+  "pattern": [
+    "OSO",
+    "OAO",
+    "OOO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:basic_relay"
+  }
+}

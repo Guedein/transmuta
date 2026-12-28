@@ -5,7 +5,8 @@
 //! - eight pins around it, for the items the player makes most;
 //! - every learned item on the right, with a search, three orders and a filter;
 //! - a socket for a Klein Star, which is emptied or filled there and stays when the screen closes;
-//! - a place to forget an item.
+//! - a place to forget an item;
+//! - beside the arcane one, a crafting grid (`bench`).
 //!
 //! The server owns all of it. The player's game only says which learned items it lists, since the
 //! search is in the player's language.
@@ -21,9 +22,9 @@ use super::clicks::{self, Drag};
 use super::held::{self, Act};
 use super::rules::{self, Knowledge, Sort};
 use super::{
-    CLIENT_KNOWLEDGE, ConsoleLevel, KNOWLEDGE, NS, bags, client_value, client_values, draw_picture,
-    inside, item_key, klein, knowledge_of, log_later, one_value, plain, powers, save_backup,
-    server_values, slot, stacks_inside, tell,
+    CLIENT_KNOWLEDGE, ConsoleLevel, KNOWLEDGE, NS, bags, bench, client_value, client_values,
+    draw_picture, inside, item_key, klein, knowledge_of, log_later, one_value, plain, powers,
+    save_backup, server_values, slot, stacks_inside, tell,
 };
 
 // The menu's slots.
@@ -37,14 +38,24 @@ const COLUMNS: usize = 6;
 const LISTED: usize = ROWS * COLUMNS;
 /// The slots of the menu, before the player's own. Its file in `data` says the same.
 const PLACES: usize = LIST + LISTED;
+/// The arcane table has a crafting grid after them, and what it makes.
+const GRID: usize = PLACES;
+const RESULT: usize = GRID + bench::CELLS;
+const ARCANE_PLACES: usize = RESULT + 1;
+/// Where the grid is among the slots a click is worked out with, after the crucible and the socket.
+const GRID_TOP: usize = 2;
+/// The most a click with Shift crafts.
+const MANY: usize = 64;
 
 // The buttons the server answers.
 const DRAIN: i32 = 1;
 const FILL: i32 = 2;
 const FORGET: i32 = 3;
+const CLEAR: i32 = 4;
 
-fn menu_id() -> String {
-    format!("{NS}:transmutation_table")
+fn menu_id(arcane: bool) -> String {
+    let kind = if arcane { "arcane_" } else { "" };
+    format!("{NS}:{kind}transmutation_table")
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -58,6 +69,8 @@ struct Kept {
     star: Option<Compound>,
     /// The ids of the pinned items, empty where there is none.
     pins: [String; PIN_COUNT],
+    /// What lies in the crafting grid, saved as the star is.
+    grid: [Option<Compound>; bench::CELLS],
 }
 
 fn encode(kept: &Kept) -> Result<Compound, AttachmentError> {
@@ -65,6 +78,17 @@ fn encode(kept: &Kept) -> Result<Compound, AttachmentError> {
     let mut out: Compound = [("pins".into(), Tag::List(pins.collect()))].into();
     if let Some(star) = &kept.star {
         out.insert("star".into(), Tag::Compound(star.clone()));
+    }
+    let cells = kept.grid.iter().enumerate();
+    let cells: Vec<Tag> = cells
+        .filter_map(|(n, cell)| {
+            let mut cell = cell.clone()?;
+            cell.insert("Slot".into(), Tag::Int(n as i32));
+            Some(Tag::Compound(cell))
+        })
+        .collect();
+    if !cells.is_empty() {
+        out.insert("grid".into(), Tag::List(cells));
     }
     Ok(out)
 }
@@ -82,6 +106,19 @@ fn decode(data: &Compound) -> Result<Kept, AttachmentError> {
         Some(Tag::Compound(star)) => kept.star = Some(star.clone()),
         None => {}
         _ => return Err(AttachmentError::Decode),
+    }
+    if let Some(Tag::List(cells)) = data.get(&"grid".into()) {
+        for cell in cells {
+            let Tag::Compound(cell) = cell else {
+                return Err(AttachmentError::Decode);
+            };
+            let mut cell = cell.clone();
+            let Some(Tag::Int(n)) = cell.remove(&"Slot".into()) else {
+                return Err(AttachmentError::Decode);
+            };
+            let place = usize::try_from(n).ok().and_then(|n| kept.grid.get_mut(n));
+            *place.ok_or(AttachmentError::Decode)? = Some(cell);
+        }
     }
     Ok(kept)
 }
@@ -106,9 +143,21 @@ struct Open {
     /// To be filled at the next tick: this can't be done inside the player's own turn.
     stale: bool,
     drag: Drag,
+    /// It has a crafting grid.
+    arcane: bool,
+    /// How many items of each cell of the grid were paid with EMC.
+    bought: [u32; bench::CELLS],
+}
+
+impl Open {
+    fn places(&self) -> usize {
+        if self.arcane { ARCANE_PLACES } else { PLACES }
+    }
 }
 
 static OPEN: Mutex<BTreeMap<u128, Open>> = Mutex::new(BTreeMap::new());
+/// The players who closed an arcane table: what lies in its grid is still to be given back.
+static LEFT: Mutex<BTreeMap<u128, [u32; bench::CELLS]>> = Mutex::new(BTreeMap::new());
 
 fn opened(player: u128) -> Option<Open> {
     OPEN.lock().ok()?.get(&player).cloned()
@@ -133,7 +182,13 @@ fn receive_view(view: TableView, context: &mut dyn IPayloadContext) -> Result<()
 }
 
 fn is_tablet(host: &dyn Host, stack: &ItemStack) -> bool {
-    stack.item().id(host) == format!("{NS}:transmutation_tablet")
+    let id = stack.item().id(host).to_string();
+    id.strip_prefix(NS).is_some_and(|name| {
+        matches!(
+            name,
+            ":transmutation_tablet" | ":arcane_transmutation_tablet"
+        )
+    })
 }
 
 /// Whether the tablet a table was opened with is still in the hand it was in. The block asks
@@ -147,9 +202,11 @@ fn still_open(host: &dyn Host, player: u128, held: usize) -> bool {
 }
 
 /// Opens the table: the block's, or the tablet's in `hand`.
-pub fn open(host: &mut dyn ServerHost, player: u128, hand: Option<Hand>) {
+pub fn open(host: &mut dyn ServerHost, player: u128, hand: Option<Hand>, arcane: bool) {
     let menus = host.menu_keys();
-    let menu = menus.into_iter().find(|key| key.id(&*host) == menu_id());
+    let menu = menus
+        .into_iter()
+        .find(|key| key.id(&*host) == menu_id(arcane));
     let (Some(menu), Some(player)) = (menu, host.player(player)) else {
         return;
     };
@@ -160,7 +217,10 @@ pub fn open(host: &mut dyn ServerHost, player: u128, hand: Option<Hand>) {
             None => return,
         },
     };
-    let title = Text::translate(format!("block.{NS}.transmutation_table"), vec![]);
+    let title = Text::translate(
+        format!("block.{}", menu_id(arcane).replace(':', ".")),
+        vec![],
+    );
     let told = held::message(held);
     match player.open_mod_menu(host, menu, title, told, None, MenuReplace::CloseFirst) {
         Ok(Some(window)) => {
@@ -171,6 +231,8 @@ pub fn open(host: &mut dyn ServerHost, player: u128, hand: Option<Hand>) {
                     listed: Vec::new(),
                     stale: true,
                     drag: Drag::default(),
+                    arcane,
+                    bought: Default::default(),
                 };
                 open.insert(player.uuid(), table);
             }
@@ -185,6 +247,10 @@ pub fn open(host: &mut dyn ServerHost, player: u128, hand: Option<Hand>) {
 
 /// Each server tick, for every table that is open.
 pub fn show_waiting(host: &mut dyn ServerHost) {
+    let left = LEFT.lock().map(|mut left| std::mem::take(&mut *left));
+    for (player, bought) in left.unwrap_or_default() {
+        clear_grid(host, player, &bought);
+    }
     let players: Vec<u128> = OPEN
         .lock()
         .map(|open| open.keys().copied().collect())
@@ -212,12 +278,14 @@ fn tick(host: &mut dyn ServerHost, player: u128) {
 }
 
 pub fn closed(event: &MenuClosedEvent) {
-    if let Ok(mut open) = OPEN.lock()
-        && open
-            .get(&event.uuid)
-            .is_some_and(|table| table.window == event.window)
+    let closed = OPEN.lock().ok().and_then(|mut open| {
+        let table = open.get(&event.uuid)?;
+        (table.window == event.window).then(|| open.remove(&event.uuid))?
+    });
+    if let Some(table) = closed.filter(|table| table.arcane)
+        && let Ok(mut left) = LEFT.lock()
     {
-        open.remove(&event.uuid);
+        left.insert(event.uuid, table.bought);
     }
 }
 
@@ -225,6 +293,65 @@ pub fn forget_all() {
     if let Ok(mut open) = OPEN.lock() {
         open.clear();
     }
+    if let Ok(mut left) = LEFT.lock() {
+        left.clear();
+    }
+}
+
+/// Gives back what lies in the crafting grid. A player who is gone finds it there again.
+fn clear_grid(host: &mut dyn ServerHost, uuid: u128, bought: &[u32; bench::CELLS]) {
+    let Some(player) = host.player(uuid) else {
+        return;
+    };
+    let cleared = host.transaction(|host, _tx| {
+        let mut kept = kept(host, uuid)?;
+        if kept.grid.iter().all(Option::is_none) {
+            return Ok(());
+        }
+        let mut grid = grid_of(&*host, &kept)?;
+        let mut knowledge = knowledge_of(host, uuid)?;
+        bench::give_back(host, player, &mut grid, bought, &mut knowledge)?;
+        put_grid(&*host, &mut kept, &grid)?;
+        save_kept(host, uuid, kept)?;
+        save_knowledge(host, uuid, knowledge)
+    });
+    if let Err::<(), String>(why) = cleared {
+        log_later(
+            ConsoleLevel::Warn,
+            format!("the crafting grid keeps its items: {why}"),
+        );
+    }
+    if let Ok(mut open) = OPEN.lock()
+        && let Some(table) = open.get_mut(&uuid)
+    {
+        (table.bought, table.stale) = (Default::default(), true);
+    }
+}
+
+/// What lies in the crafting grid. An unknown item is an error: it would be lost.
+fn grid_of(host: &dyn Host, kept: &Kept) -> Result<bench::Grid, String> {
+    let cells = kept.grid.iter().map(|cell| match cell {
+        Some(saved) => match ItemStack::from_saved_nbt(host, saved) {
+            Some(stack) => Ok(Some(stack)),
+            None => Err("an item in the grid is unknown".to_string()),
+        },
+        None => Ok(None),
+    });
+    cells.collect()
+}
+
+fn put_grid(host: &dyn Host, kept: &mut Kept, grid: &[Option<ItemStack>]) -> Result<(), String> {
+    for (cell, stack) in kept.grid.iter_mut().zip(grid) {
+        *cell = match stack {
+            Some(stack) => Some(
+                stack
+                    .to_saved_nbt(host)
+                    .ok_or("an item without a name can't be saved")?,
+            ),
+            None => None,
+        };
+    }
+    Ok(())
 }
 
 /// An unreadable save is an error, never an empty table: writing over it would lose the star.
@@ -289,8 +416,11 @@ fn show(host: &mut dyn ServerHost, player: u128) {
         Knowledge::default()
     });
     let values = server_values();
-    let (star, pins) = match kept(host, player) {
-        Ok(kept) => (socket(&*host, &kept).unwrap_or_default(), kept.pins),
+    let (star, pins, grid) = match kept(host, player) {
+        Ok(kept) => {
+            let grid = grid_of(&*host, &kept).unwrap_or_default();
+            (socket(&*host, &kept).unwrap_or_default(), kept.pins, grid)
+        }
         Err(why) => {
             log_later(ConsoleLevel::Warn, why);
             Default::default()
@@ -305,6 +435,14 @@ fn show(host: &mut dyn ServerHost, player: u128) {
     items.extend(pins.iter().map(icon));
     items.extend(table.listed.iter().map(icon));
     items.resize(PLACES, None);
+    if table.arcane {
+        let made = host
+            .player(player)
+            .and_then(|player| bench::made(host, player, &grid));
+        items.extend(grid);
+        items.resize(RESULT, None);
+        items.push(made.map(|made| made.output));
+    }
     if let Err(error) = host.menu_set_items(player, table.window, items) {
         log_later(
             ConsoleLevel::Warn,
@@ -325,7 +463,7 @@ fn burnt(host: &dyn Host, stack: &ItemStack) -> Option<u64> {
     worth(host, server_value, stack).or_else(tome)
 }
 
-fn server_value(id: &str) -> Option<u64> {
+pub fn server_value(id: &str) -> Option<u64> {
     server_values().get(id).copied()
 }
 
@@ -338,7 +476,8 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
         held::close(host, event.uuid, event.window);
         return true;
     }
-    let drag = answer(host, event, table).unwrap_or_else(|why| {
+    let mut bought = table.bought;
+    let drag = answer(host, event, table, &mut bought).unwrap_or_else(|why| {
         log_later(
             ConsoleLevel::Info,
             format!("a click in the transmutation table was refused: {why}"),
@@ -348,7 +487,7 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
     if let Ok(mut open) = OPEN.lock()
         && let Some(table) = open.get_mut(&event.uuid)
     {
-        table.drag = drag;
+        (table.drag, table.bought) = (drag, bought);
     }
     show(host, event.uuid);
     true
@@ -358,8 +497,16 @@ fn answer(
     host: &mut dyn ServerHost,
     event: &MenuClickedEvent,
     table: Open,
+    bought: &mut [u32; bench::CELLS],
 ) -> Result<Drag, String> {
+    let places = table.places();
     let at = usize::try_from(event.slot).ok();
+    if at == Some(RESULT) && table.arcane {
+        if matches!(event.mode, 0 | 1 | 6) {
+            craft(host, event, &table, bought)?;
+        }
+        return Ok(Drag::default());
+    }
     if let Some(at) = at.filter(|at| *at < PLACES) {
         // A drag shares a stack between the player's own slots only (`canDragTo`).
         if event.mode == 5 {
@@ -376,14 +523,14 @@ fn answer(
     // Where the click would put a stack that is worth nothing: the player is told. The tablet
     // of the open table goes nowhere.
     let own =
-        |at: usize| clicks::inventory_slot(at - PLACES + clicks::BAG).filter(|n| *n != table.held);
+        |at: usize| clicks::inventory_slot(at - places + clicks::BAG).filter(|n| *n != table.held);
     let burned = match (at, event.mode) {
         (Some(CRUCIBLE), 0) => {
             let menu = host.menu(event.uuid, event.window).ok_or("no menu")?;
             menu.cursor().stack(host)
         }
         (Some(CRUCIBLE), 2) => powers::in_slot(&*host, player, event.button as u32),
-        (Some(at), 1) if at >= PLACES => {
+        (Some(at), 1) if at >= places => {
             own(at).and_then(|n| powers::in_slot(&*host, player, n as u32))
         }
         _ => None,
@@ -392,7 +539,7 @@ fn answer(
     let star_first = event.mode == 1
         && star.is_none()
         && burned.as_ref().and_then(klein::held).is_some()
-        && at.is_some_and(|at| at >= PLACES);
+        && at.is_some_and(|at| at >= places);
     if let Some(stack) = &burned
         && !star_first
         && burnt(&*host, stack).is_none()
@@ -412,15 +559,27 @@ fn answer(
     // The rest is a click between the crucible, the socket, the player's items and the cursor.
     let [crucible, socket] = if star_first { [1, 0] } else { [0, 1] };
     let slot = match at {
-        Some(at) if at >= PLACES => (at - PLACES + clicks::BAG) as i32,
+        Some(at) if at >= places => (at - places + clicks::BAG) as i32,
+        Some(at) if at >= GRID => (at - GRID + GRID_TOP) as i32,
         _ => event.slot,
     };
     let mut top = vec![None; clicks::BAG];
     top[socket] = star.clone();
+    // An item sent with Shift burns, it doesn't go to its like in the grid.
+    let grid = if table.arcane && !(event.mode == 1 && at.is_some_and(|at| at >= places)) {
+        let kept = kept(host, event.uuid)?;
+        Some(grid_of(&*host, &kept)?)
+    } else {
+        None
+    };
+    let grid_end = GRID_TOP + grid.as_ref().map_or(0, Vec::len);
+    if let Some(grid) = &grid {
+        top[GRID_TOP..grid_end].clone_from_slice(grid);
+    }
     let click = (slot, event.button, event.mode);
     let player = event.uuid;
     let keep = |host: &mut dyn ServerHost, slots: &[Option<ItemStack>]| {
-        if slots[2..].iter().any(Option::is_some) {
+        if slots[grid_end..].iter().any(Option::is_some) {
             return Err("there is no such place in the table".to_string());
         }
         let mut knowledge = knowledge_of(host, player)?;
@@ -439,10 +598,167 @@ fn answer(
             }
             save_star(host, player, new)?;
         }
+        let now = &slots[GRID_TOP..grid_end];
+        if grid.as_ref().is_some_and(|was| was != now) {
+            let mut kept = kept(host, player)?;
+            put_grid(&*host, &mut kept, now)?;
+            save_kept(host, player, kept)?;
+        }
         save_knowledge(host, player, knowledge)
     };
-    let (drag, _) = bags::own_click(host, event, table.held, table.drag, top, click, keep)?;
+    let (drag, now) = bags::own_click(host, event, table.held, table.drag, top, click, keep)?;
+    if let Some(was) = &grid {
+        bench::recount(was, &now[GRID_TOP..grid_end].to_vec(), bought);
+    }
     Ok(drag)
+}
+
+/// Lays a recipe out in the grid of the open arcane table, in place of what lies there. A `dry`
+/// run only says what it would do.
+fn transfer(
+    host: &mut dyn ServerHost,
+    uuid: u128,
+    plan: &bench::Plan,
+    many: bool,
+    dry: bool,
+) -> RecipeTransferResult {
+    use RecipeTransferResult::{Moves, NoRoom, NotIntoMenu};
+    let table = opened(uuid).filter(|table| table.arcane);
+    let (Some(table), Some(player)) = (table, host.player(uuid)) else {
+        return NotIntoMenu;
+    };
+    let mut paid = [0; bench::CELLS];
+    let done = host.transaction(|host, _tx| {
+        let refused = |why: String| {
+            log_later(
+                ConsoleLevel::Warn,
+                format!("a recipe was not laid out: {why}"),
+            );
+            NoRoom
+        };
+        let mut kept = kept(host, uuid).map_err(refused)?;
+        let mut grid = grid_of(&*host, &kept).map_err(refused)?;
+        let mut knowledge = knowledge_of(host, uuid)
+            .map_err(|error| refused(format!("the knowledge can't be read: {error:?}")))?;
+        bench::give_back(host, player, &mut grid, &table.bought, &mut knowledge)
+            .map_err(refused)?;
+        if grid.iter().any(Option::is_some) {
+            return Err(NoRoom);
+        }
+        (grid, paid) = bench::lay(host, player, table.held, plan, many, &mut knowledge)?;
+        if dry {
+            return Err(Moves);
+        }
+        put_grid(&*host, &mut kept, &grid).map_err(refused)?;
+        save_kept(host, uuid, kept).map_err(refused)?;
+        save_knowledge(host, uuid, knowledge).map_err(refused)
+    });
+    match done {
+        Ok(()) => {
+            if let Ok(mut open) = OPEN.lock()
+                && let Some(table) = open.get_mut(&uuid)
+            {
+                (table.bought, table.stale) = (paid, true);
+            }
+            Moves
+        }
+        Err(why) => why,
+    }
+}
+
+/// Takes what the grid makes: once in the hand, or with Shift up to a whole stack in the inventory.
+/// The grid fills again after each craft, out of the player's items or their EMC.
+fn craft(
+    host: &mut dyn ServerHost,
+    event: &MenuClickedEvent,
+    table: &Open,
+    bought: &mut [u32; bench::CELLS],
+) -> Result<(), String> {
+    let player = host.player(event.uuid).ok_or("no player")?;
+    let shift = event.mode == 1;
+    let mut first: Option<ItemStack> = None;
+    let mut crafted = 0;
+    for _ in 0..if shift { MANY } else { 1 } {
+        let before = kept(host, event.uuid)?;
+        let grid = grid_of(&*host, &before)?;
+        let Some(found) = bench::made(host, player, &grid) else {
+            break;
+        };
+        if first
+            .as_ref()
+            .is_some_and(|first| !first.is_stackable_with(&found.output))
+        {
+            break;
+        }
+        // Never more than a stack, but always one craft.
+        crafted += found.output.count();
+        let most = host.max_stack_size(found.output.item()).unwrap_or(64);
+        if first.is_some() && crafted > most {
+            break;
+        }
+        let mut paid = *bought;
+        let done = host.transaction(|host, tx| {
+            let mut now = grid.clone();
+            let over = bench::used(&*host, &mut now, &found.back);
+            let mut knowledge = knowledge_of(host, event.uuid)?;
+            let id = found.output.item().id(&*host).to_string();
+            if server_value(&id).is_some() {
+                rules::learn(&mut knowledge, &id, 0);
+            }
+            if shift {
+                let mut top = vec![None; clicks::BAG];
+                top[0] = Some(found.output.clone());
+                let whole = |_: &mut dyn ServerHost, slots: &[Option<ItemStack>]| match &slots[0] {
+                    None => Ok(()),
+                    Some(_) => Err("no room for it".to_string()),
+                };
+                let none = Drag::default();
+                bags::own_click(host, event, table.held, none, top, (0, 0, 1), whole)?;
+            } else {
+                let menu = host.menu(event.uuid, event.window).ok_or("no menu")?;
+                let cursor = menu.cursor();
+                let count = found.output.count();
+                let carried = cursor.stack(host);
+                let most = host.max_stack_size(found.output.item()).unwrap_or(64);
+                if carried.is_some_and(|stack| {
+                    !stack.is_stackable_with(&found.output) || stack.count() + count > most
+                }) {
+                    return Err("the hand is full".to_string());
+                }
+                let item = ItemResource::of(&found.output);
+                if cursor.insert(host, tx, &item, count) != count {
+                    return Err("the hand did not take it".to_string());
+                }
+            }
+            for stack in over {
+                if !matches!(player.drop_stack(host, stack, true), Ok(None)) {
+                    return Err("nothing could be given back".to_string());
+                }
+            }
+            bench::recount(&grid, &now, &mut paid);
+            let held = table.held;
+            bench::refill(
+                host,
+                player,
+                held,
+                &grid,
+                &mut now,
+                &mut paid,
+                &mut knowledge,
+            )?;
+            let mut kept = before.clone();
+            put_grid(&*host, &mut kept, &now)?;
+            save_kept(host, event.uuid, kept)?;
+            save_knowledge(host, event.uuid, knowledge)
+        });
+        if let Err::<(), String>(why) = done {
+            // With Shift, no room for more is the usual end.
+            return if first.is_some() { Ok(()) } else { Err(why) };
+        }
+        *bought = paid;
+        first = Some(found.output);
+    }
+    Ok(())
 }
 
 /// A click on a learned item, listed or pinned.
@@ -564,13 +880,14 @@ fn move_emc(host: &mut dyn ServerHost, player: u128, fill: bool) -> Result<(), S
     };
     let mut knowledge = knowledge_of(host, player)?;
     let after = if fill {
-        klein::charge(&star, knowledge.emc).map(|(after, moved)| {
-            knowledge.emc -= moved;
+        let most = u64::try_from(knowledge.emc).unwrap_or(u64::MAX);
+        klein::charge(&star, most).map(|(after, moved)| {
+            knowledge.emc -= u128::from(moved);
             after
         })
     } else {
-        klein::draw(&star, u64::MAX - knowledge.emc).map(|(after, moved)| {
-            knowledge.emc += moved;
+        klein::draw(&star, u64::MAX).map(|(after, moved)| {
+            knowledge.emc = knowledge.emc.saturating_add(moved.into());
             after
         })
     };
@@ -643,14 +960,19 @@ const DRAIN_BUTTON: [f32; 4] = [20.0, 170.0, 18.0, 13.0];
 const FILL_BUTTON: [f32; 4] = [20.0, 185.0, 18.0, 13.0];
 const FORGET_BOX: [f32; 4] = [218.0, 145.0, 18.0, 18.0];
 const HELP: [f32; 4] = [218.0, 170.0, 18.0, 13.0];
+/// The arcane table's panel on the right: its place, its grid, what it makes and its button.
+const PANEL: [f32; 4] = [254.0, 30.0, 66.0, 152.0];
+const GRID_AT: [f32; 2] = [261.0, 54.0];
+const RESULT_AT: [f32; 2] = [279.0, 130.0];
+const CLEAR_BUTTON: [f32; 4] = [278.0, 157.0, 18.0, 13.0];
 const EMC_AREA: [f32; 4] = [15.0, 15.0, 102.0, 10.0];
 /// The line under the EMC, over the first pin.
 const NEWS_AT: f32 = 25.0;
 
-const GOLD: u32 = 0xFFFF_D060;
-const DIM: u32 = 0xFF8A_94A6;
-const GREEN: u32 = 0xFF70_F088;
-const RED: u32 = 0xFFFF_7058;
+pub const GOLD: u32 = 0xFFFF_D060;
+pub const DIM: u32 = 0xFF8A_94A6;
+pub const GREEN: u32 = 0xFF70_F088;
+pub const RED: u32 = 0xFFFF_7058;
 
 /// How long the things that happen are shown, in milliseconds.
 const NEWS_TIME: u64 = 1300;
@@ -661,6 +983,8 @@ const BURN_TIME: u64 = 450;
 const SPARK_TIME: u64 = 700;
 /// How long the server may take to show what was asked for, or an item again that was taken.
 const ANSWER_TIME: u64 = 400;
+/// The EMC that comes later than this after a press is not its answer.
+const ANSWER_LONG: u64 = 1500;
 /// Two presses on one place within this time are a double click. The game's own limit is 250.
 const AGAIN_TIME: u64 = 300;
 
@@ -678,7 +1002,7 @@ struct News {
     words: String,
     color: u32,
     /// The EMC gained, or paid when it is not `more`.
-    emc: Option<(bool, u64)>,
+    emc: Option<(bool, u128)>,
 }
 
 /// The open screen.
@@ -717,6 +1041,8 @@ struct View {
     sparks: Option<(u64, bool)>,
     /// The item last carried or pointed at.
     touched: Option<ItemKey>,
+    /// The last press: the EMC that comes long after it, from the flowers, makes no noise.
+    pressed_at: u64,
     /// The pinned item clicked last: when, its slot and what it is.
     taken: Option<(u64, usize, ItemKey)>,
     /// The learned item pressed last and when, and whether it was pressed twice.
@@ -737,7 +1063,7 @@ fn ui_sound(host: &dyn ClientHost, sound: &str, volume: f32, pitch: f32) {
     let _ = host.play_local_sound(&play, 0);
 }
 
-fn click_sound(host: &dyn ClientHost) {
+pub fn click_sound(host: &dyn ClientHost) {
     ui_sound(host, "minecraft:ui.button.click", 0.25, 1.0);
 }
 
@@ -745,10 +1071,11 @@ fn click_sound(host: &dyn ClientHost) {
 pub fn on_screen(host: &dyn ClientHost) -> bool {
     host.current_screen()
         .and_then(|screen| screen.menu)
-        .is_some_and(|menu| menu == menu_id())
+        .is_some_and(|menu| menu == menu_id(false) || menu == menu_id(true))
 }
 
-fn emc_words(host: &dyn ClientHost, value: u64) -> String {
+pub fn emc_words(host: &dyn ClientHost, value: impl Into<u128>) -> String {
+    let value = value.into();
     match rules::short_form(value) {
         Some((n, number)) => host
             .translate(&format!("emc.{NS}.postfix.{n}"))
@@ -789,6 +1116,7 @@ impl View {
             burned: None,
             sparks: None,
             touched: None,
+            pressed_at: 0,
             taken: None,
             pressed_last: None,
             again: false,
@@ -814,7 +1142,7 @@ impl View {
         &self.list[from..(from + LISTED).min(self.list.len())]
     }
 
-    fn own_emc(&self) -> u64 {
+    fn own_emc(&self) -> u128 {
         self.known.as_ref().map_or(0, |known| known.emc)
     }
 
@@ -863,7 +1191,10 @@ impl View {
         };
         self.dirty |= self.only || old.learned != now.learned;
         let changed = now.emc.abs_diff(old.emc);
-        if changed > 0 {
+        let quiet = time.saturating_sub(self.pressed_at) > ANSWER_LONG && now.emc > old.emc;
+        if quiet {
+            (self.emc_from, self.emc_since) = (self.emc, time);
+        } else if changed > 0 {
             let more = now.emc > old.emc;
             let (sign, color) = if more { ("+", GREEN) } else { ("−", RED) };
             let sum = self.sum(time, more).saturating_add(changed);
@@ -900,7 +1231,7 @@ impl View {
     }
 
     /// The EMC the news on show already tells of: clicks one after the other add up in it.
-    fn sum(&self, now: u64, more: bool) -> u64 {
+    fn sum(&self, now: u64, more: bool) -> u128 {
         self.news
             .as_ref()
             .filter(|news| progress(now, news.since, NEWS_TIME).is_some())
@@ -917,9 +1248,9 @@ impl View {
     }
 
     /// The EMC the counter shows: to the unit once it no longer moves.
-    fn shown_emc(&self, now: u64) -> u64 {
+    fn shown_emc(&self, now: u64) -> u128 {
         match progress(now, self.emc_since, COUNT_TIME) {
-            Some(_) => self.emc as u64,
+            Some(_) => self.emc as u128,
             None => self.own_emc(),
         }
     }
@@ -929,7 +1260,10 @@ impl View {
         let Some(known) = &self.known else {
             return;
         };
-        let most = if self.only { known.emc } else { u64::MAX };
+        let most = match u64::try_from(known.emc) {
+            Ok(emc) if self.only => emc,
+            _ => u64::MAX,
+        };
         let values = client_values();
         let learned = known.all(values.keys()).filter_map(|id| {
             let name = names.get(id).map_or("", String::as_str);
@@ -1049,7 +1383,7 @@ fn glow(draw: &mut dyn DrawContext, middle: [f32; 2], radius: f32, argb: u32) {
     draw.triangles(&sides);
 }
 
-fn frame(draw: &mut dyn DrawContext, [x, y, w, h]: [f32; 4], argb: u32) {
+pub fn frame(draw: &mut dyn DrawContext, [x, y, w, h]: [f32; 4], argb: u32) {
     draw.fill([x, y, w, 1.0], argb);
     draw.fill([x, y + h - 1.0, w, 1.0], argb);
     draw.fill([x, y + 1.0, 1.0, h - 2.0], argb);
@@ -1057,13 +1391,13 @@ fn frame(draw: &mut dyn DrawContext, [x, y, w, h]: [f32; 4], argb: u32) {
 }
 
 /// The view's place on the screen and the pointer in it.
-struct Place {
-    origin: [f32; 2],
-    pointer: [f32; 2],
+pub struct Place {
+    pub origin: [f32; 2],
+    pub pointer: [f32; 2],
 }
 
 impl Place {
-    fn new(host: &dyn ClientHost, origin: [f32; 2]) -> Self {
+    pub fn new(host: &dyn ClientHost, origin: [f32; 2]) -> Self {
         let [x, y] = host.cursor();
         Self {
             origin,
@@ -1071,16 +1405,16 @@ impl Place {
         }
     }
 
-    fn at(&self, [x, y, w, h]: [f32; 4]) -> [f32; 4] {
+    pub fn at(&self, [x, y, w, h]: [f32; 4]) -> [f32; 4] {
         [self.origin[0] + x, self.origin[1] + y, w, h]
     }
 
-    fn point(&self, [x, y]: [f32; 2]) -> [f32; 2] {
+    pub fn point(&self, [x, y]: [f32; 2]) -> [f32; 2] {
         [self.origin[0] + x, self.origin[1] + y]
     }
 
     /// A button's box; whether the pointer is on it.
-    fn button(&self, draw: &mut dyn DrawContext, rect: [f32; 4], lit: bool) -> bool {
+    pub fn button(&self, draw: &mut dyn DrawContext, rect: [f32; 4], lit: bool) -> bool {
         let over = inside(self.pointer, rect);
         let [x, y, w, h] = self.at(rect);
         let back = if over { 0xFF5A_667E } else { 0xFF34_3B4A };
@@ -1355,7 +1689,9 @@ impl View {
             {
                 draw.item(item, [x, y], 16.0);
             }
-            if client_value(there.as_ref().unwrap_or(id)).is_some_and(|value| value > emc) {
+            if client_value(there.as_ref().unwrap_or(id))
+                .is_some_and(|value| u128::from(value) > emc)
+            {
                 draw.fill([x, y, 16.0, 16.0], 0xB412_141C);
             }
         }
@@ -1372,7 +1708,7 @@ impl View {
                     continue;
                 };
                 let value = client_value(&stack.item().id(host).to_string());
-                if value.is_some_and(|value| value > emc) {
+                if value.is_some_and(|value| u128::from(value) > emc) {
                     let [x, y] = place.point(at);
                     draw.fill([x, y, 16.0, 16.0], 0xB412_141C);
                 }
@@ -1577,7 +1913,7 @@ pub fn tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>, value: u
         .ok()
         .and_then(|known| known.as_ref().map(|known| known.emc))
         .unwrap_or(0);
-    let can = emc / value.max(1);
+    let can = emc / u128::from(value.max(1));
     let line = |color: &str, key: &str, with: Vec<Text>| {
         let text = Text::translate(format!("{NS}.horizon.table.{key}"), with);
         (plain(color, text), u32::MAX)
@@ -1586,7 +1922,7 @@ pub fn tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>, value: u
         let many = Text::literal(rules::group_digits(can));
         event.lines.push(line("aqua", "can_make", vec![many]));
     } else {
-        let lacks = Text::literal(rules::group_digits(value - emc));
+        let lacks = Text::literal(rules::group_digits(u128::from(value) - emc));
         event.lines.push(line("red", "lacks", vec![lacks]));
     }
     event.lines.push(line("dark_gray", "keys.take", vec![]));
@@ -1594,10 +1930,66 @@ pub fn tooltip(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>, value: u
     event.lines.push(line("dark_gray", key, vec![]));
 }
 
-struct TableMenu;
+/// Where the slots of the crafting grid are.
+fn grid_place(at: usize) -> [f32; 2] {
+    if at == RESULT {
+        return RESULT_AT;
+    }
+    let n = at - GRID;
+    [
+        GRID_AT[0] + 18.0 * (n % 3) as f32,
+        GRID_AT[1] + 18.0 * (n / 3) as f32,
+    ]
+}
+
+/// The crafting grid's panel, beside the table.
+fn draw_panel(host: &dyn ClientHost, draw: &mut dyn DrawContext, place: &Place) {
+    let [x, y, w, h] = place.at(PANEL);
+    draw_picture(draw, "arcane_grid", [x, y], [w, h]);
+    let words = host
+        .translate(&format!("{NS}.horizon.table.grid.title"))
+        .unwrap_or_default();
+    let wide = draw.text_width(&words);
+    let scale = (52.0 / wide.max(1.0)).min(1.0);
+    let left = GRID_AT[0] + 26.0 - wide * scale / 2.0;
+    draw.text_scaled(&words, place.point([left, 41.0]), GOLD, true, scale);
+    arrow(draw, place.point([RESULT_AT[0] + 4.5, 114.0]), false, GOLD);
+    place.button(draw, CLEAR_BUTTON, false);
+    let [x, y] = place.point([CLEAR_BUTTON[0] + 5.0, CLEAR_BUTTON[1] + 3.0]);
+    for n in 0..7u8 {
+        let n = f32::from(n);
+        draw.fill([x + n, y + n, 1.5, 1.0], 0xFFFF_9080);
+        draw.fill([x + 6.5 - n, y + n, 1.5, 1.0], 0xFFFF_9080);
+    }
+}
+
+struct TableMenu {
+    arcane: bool,
+}
 
 #[mod_api::horizon_part]
 impl MenuPart for TableMenu {
+    /// The "+" of a recipe viewer lays its recipe out in the grid.
+    fn menu_transfer(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut MenuTransferEvent<'_>,
+    ) -> Option<RecipeTransferResult> {
+        if !self.arcane {
+            return None;
+        }
+        let Some(plan) = bench::plan(&*host, event.recipe) else {
+            return Some(RecipeTransferResult::NotIntoMenu);
+        };
+        Some(transfer(
+            host,
+            event.player,
+            &plan,
+            event.max,
+            event.dry_run,
+        ))
+    }
+
     /// The crucible takes what has a value, the socket a Klein Star, the rest nothing. A drag
     /// leaves them out, and a shift-click puts a star in the free socket first.
     fn menu_slot_rules(&self, host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
@@ -1606,10 +1998,11 @@ impl MenuPart for TableMenu {
             let to_socket = star
                 && held::doing(Act::Shift)
                 && event.context.slot(MenuContainer::Main, SOCKET).is_none();
-            event.may_place = !held::doing(Act::Drag)
+            event.may_place = (!held::doing(Act::Drag) || (GRID..RESULT).contains(&event.slot))
                 && match event.slot {
                     CRUCIBLE => !to_socket && one_value(host, &client_value, event.stack).is_some(),
                     SOCKET => star,
+                    GRID..RESULT => true,
                     _ => false,
                 };
         }
@@ -1623,6 +2016,10 @@ impl MenuPart for TableMenu {
         // The second of two fast clicks makes one more. The game would gather the player's own
         // items of that kind instead, or make a stack of each place that shows it.
         if held::doing(Act::Again) {
+            event.may_pickup = false;
+        }
+        // What the grid makes is taken with a click, not with a key.
+        if event.container == MenuContainer::Main && event.slot == RESULT && held::doing(Act::Key) {
             event.may_pickup = false;
         }
         if event.container != MenuContainer::Main || !(PINS..PLACES).contains(&event.slot) {
@@ -1639,7 +2036,7 @@ impl MenuPart for TableMenu {
             .and_then(|known| known.as_ref().map(|known| known.emc));
         let value = client_value(&event.stack.item().id(host).to_string());
         if let (Some(emc), Some(value)) = (emc, value)
-            && value > emc
+            && u128::from(value) > emc
         {
             event.may_pickup = false;
         }
@@ -1650,9 +2047,13 @@ impl MenuPart for TableMenu {
         _host: &dyn ClientHost,
         _event: &mut MenuScreenEvent<'_>,
     ) -> Option<Screen> {
-        let [width, height] = SCREEN;
+        let [mut width, height] = SCREEN;
         let mut slots = vec![slot(MIDDLE[0] - 8.0, MIDDLE[1] - 8.0), slot(21.0, 146.0)];
         slots.extend((PINS..PLACES).map(|at| Some(learned_place(at))));
+        if self.arcane {
+            width = PANEL[0] + PANEL[2];
+            slots.extend((GRID..ARCANE_PLACES).map(|at| Some(grid_place(at))));
+        }
         Some(Screen {
             width,
             height,
@@ -1666,6 +2067,9 @@ impl MenuPart for TableMenu {
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
+        if self.arcane {
+            draw_panel(host, event.draw, &Place::new(host, event.origin));
+        }
         draw_picture(event.draw, "transmutation_table", event.origin, SCREEN);
         if let Ok(mut view) = VIEW.lock()
             && let Some(view) = view.as_mut()
@@ -1685,10 +2089,11 @@ impl MenuPart for TableMenu {
             (DRAIN_BUTTON, DRAIN),
             (FILL_BUTTON, FILL),
             (FORGET_BOX, FORGET),
+            (CLEAR_BUTTON, CLEAR),
         ];
         let (_, id) = buttons
             .into_iter()
-            .find(|(rect, _)| inside(event.at, *rect))?;
+            .find(|(rect, id)| (*id != CLEAR || self.arcane) && inside(event.at, *rect))?;
         click_sound(host);
         // What the star gives is not the item last pointed at burning.
         if id == DRAIN
@@ -1706,16 +2111,32 @@ impl MenuPart for TableMenu {
         {
             event.lines.extend(view.tooltip(host, event.at));
         }
+        if self.arcane {
+            let [x, y] = RESULT_AT;
+            let keys: &[&str] = if inside(event.at, CLEAR_BUTTON) {
+                &["grid.clear"]
+            } else if inside(event.at, [x - 1.0, y - 1.0, 18.0, 18.0]) {
+                &["grid", "grid.how"]
+            } else {
+                &[]
+            };
+            let words = |key: &&str| host.translate(&format!("{NS}.horizon.table.{key}"));
+            event.lines.extend(keys.iter().filter_map(words));
+        }
     }
 
     fn menu_button_click(&self, host: &mut dyn ServerHost, event: &mut MenuButtonClickEvent<'_>) {
         let player = event.context.player;
-        if opened(player).is_none() {
+        let Some(table) = opened(player) else {
             return;
-        }
+        };
         let done = match (event.context.id, event.carried.as_ref()) {
             (DRAIN, _) => move_emc(host, player, false),
             (FILL, _) => move_emc(host, player, true),
+            (CLEAR, _) if table.arcane => {
+                clear_grid(host, player, &table.bought);
+                Ok(())
+            }
             (FORGET, Some(stack)) => {
                 let id = stack.item().id(&*host).to_string();
                 forget(host, player, &id)
@@ -1739,7 +2160,8 @@ impl MenuPart for TableMenu {
 // The screen's hooks, called by the mod's own.
 
 fn with_view<T>(screen: &ScreenView<'_>, act: impl FnOnce(&mut View) -> T) -> Option<T> {
-    if screen.menu != Some(menu_id().as_str()) {
+    let menu = screen.menu?;
+    if menu != menu_id(false) && menu != menu_id(true) {
         return None;
     }
     VIEW.lock().ok()?.as_mut().map(act)
@@ -1767,6 +2189,7 @@ pub fn render_foreground(host: &dyn ClientHost, event: &mut ScreenRenderForegrou
 pub fn mouse_pressed(host: &dyn ClientHost, event: &ScreenMouseButtonPressedPreEvent<'_>) -> Flow {
     let place = Place::new(host, origin(event.screen));
     flow(with_view(event.screen, |view| {
+        view.pressed_at = host.millis();
         view.took = view.pressed(host, &place, event.button, event.modifiers);
         let at = view.aim(host).filter(|_| !view.took);
         view.press(host.millis(), at, event.button);
@@ -1851,7 +2274,9 @@ pub fn char_typed(host: &dyn ClientHost, event: &ScreenCharTypedPreEvent<'_>) ->
 }
 
 pub fn register(registrar: &mut dyn Registrar) {
-    registrar.menu_part(&menu_id(), TableMenu);
+    for arcane in [false, true] {
+        registrar.menu_part(&menu_id(arcane), TableMenu { arcane });
+    }
     let mut payloads = registrar.payload_handlers();
     let mut view = payloads.registrar("1");
     let token =
@@ -1863,6 +2288,7 @@ pub fn register(registrar: &mut dyn Registrar) {
 mod tests {
     use super::super::fake::{Dice, Game, play};
     use super::*;
+    use mod_api::prelude::MenusServerHost;
 
     #[test]
     fn the_menu_has_the_slots_its_file_says() {
@@ -1950,6 +2376,8 @@ mod tests {
             listed: ids.iter().map(ToString::to_string).collect(),
             stale: false,
             drag: Drag::default(),
+            arcane: false,
+            bought: Default::default(),
         };
         OPEN.lock().unwrap().insert(game.uuid, table);
     }
@@ -1971,7 +2399,7 @@ mod tests {
 
     fn know(game: &mut Game, emc: u64, ids: &[&str]) {
         let knowledge = Knowledge {
-            emc,
+            emc: emc.into(),
             learned: ids.iter().map(ToString::to_string).collect(),
             full: false,
         };
@@ -1980,14 +2408,15 @@ mod tests {
     }
 
     /// The EMC of all the player has: in the table, on them and on the ground.
-    fn wealth(game: &mut Game) -> u64 {
+    fn wealth(game: &mut Game) -> u128 {
         let player = game.uuid;
         let star = star_of(game, player).unwrap();
         let emc = known(game).emc;
         let items = game.all().chain(&star);
         emc + items
             .filter_map(|stack| worth(game, server_value, stack))
-            .sum::<u64>()
+            .map(u128::from)
+            .sum::<u128>()
     }
 
     fn count(game: &Game, name: &str) -> u32 {
@@ -2153,6 +2582,34 @@ mod tests {
     }
 
     #[test]
+    fn a_world_from_before_keeps_its_emc_and_a_fortune_is_kept_whole() {
+        let old = |emc: i64| -> Compound {
+            let learned = vec![Tag::String("minecraft:diamond".into())];
+            let learned = ("learned".into(), Tag::List(learned));
+            [("emc".into(), Tag::Long(emc)), learned].into()
+        };
+        for emc in [0, 1, 9_000, i64::MAX] {
+            let known = super::super::decode_knowledge(&old(emc)).unwrap();
+            assert_eq!(known.emc, emc as u128);
+            assert!(known.knows("minecraft:diamond") && !known.full);
+            // Written again as it was: a version before still reads it.
+            let data = super::super::encode_knowledge(&known).unwrap();
+            assert_eq!(data.get(&"emc".into()), Some(&Tag::Long(emc)));
+            assert_eq!(data.get(&"emc_all".into()), None);
+        }
+        for emc in [i64::MAX as u128 + 1, u64::MAX.into(), u128::MAX] {
+            let known = Knowledge {
+                emc,
+                ..Knowledge::default()
+            };
+            let data = super::super::encode_knowledge(&known).unwrap();
+            assert_eq!(super::super::decode_knowledge(&data), Ok(known));
+            // An older version finds the most it can hold.
+            assert_eq!(data.get(&"emc".into()), Some(&Tag::Long(i64::MAX)));
+        }
+    }
+
+    #[test]
     fn a_learned_item_comes_only_in_a_hand_that_can_hold_it() {
         play(0x7AB_0040, |game| {
             let pearls = "minecraft:ender_pearl";
@@ -2303,13 +2760,234 @@ mod tests {
         }
     }
 
+    /// What lies in the grid of the open arcane table.
+    fn cells(game: &mut Game) -> bench::Grid {
+        let player = game.uuid;
+        let kept = kept(game, player).unwrap();
+        grid_of(&*game, &kept).unwrap()
+    }
+
+    fn arcane_wealth(game: &mut Game) -> u128 {
+        let inside = cells(game);
+        let inside = inside.iter().flatten();
+        let inside = inside.filter_map(|stack| worth(game, server_value, stack));
+        let inside: u128 = inside.map(u128::from).sum();
+        inside + wealth(game)
+    }
+
+    fn open_arcane(game: &Game, ids: &[&str]) {
+        open_table(game, held::NOTHING, ids);
+        let mut open = OPEN.lock().unwrap();
+        open.get_mut(&game.uuid).unwrap().arcane = true;
+    }
+
+    /// Eight pearls in the grid, as a recipe viewer puts them there.
+    fn transfer_pearls(game: &mut Game) -> RecipeTransferResult {
+        let one = || Some(Ingredient::of(vec!["minecraft:ender_pearl".into()]));
+        let plan = std::array::from_fn(|n| if n < 8 { one() } else { None });
+        let player = game.uuid;
+        transfer(game, player, &plan, false, false)
+    }
+
+    #[test]
+    fn a_craft_comes_back_from_the_items_then_from_emc() {
+        play(0x7AB_0200, |game| {
+            let pearl = "minecraft:ender_pearl";
+            game.put(9, Some(game.stack(pearl, 16)));
+            open_arcane(game, &[]);
+            know(game, 10_000, &[pearl]);
+            // One pearl in each of eight cells, with the right button.
+            click(game, ARCANE_PLACES as i32, 0, 0);
+            for n in 0..8 {
+                click(game, (GRID + n) as i32, 1, 0);
+            }
+            click(game, ARCANE_PLACES as i32, 0, 0);
+            let grid = cells(game);
+            assert_eq!(grid.iter().flatten().count(), 8);
+            let result = RESULT as i32;
+            // The first craft takes the eight pearls left, the second pays for eight.
+            click(game, result, 0, 0);
+            assert_eq!((count(game, pearl), known(game).emc), (0, 10_000));
+            click(game, result, 0, 0);
+            assert_eq!(known(game).emc, 10_000 - 8 * 1024);
+            assert_eq!(count(game, "minecraft:diamond"), 2);
+            // With Shift, a whole stack and no more, the grid full again.
+            know(game, 1_000_000, &[pearl]);
+            click(game, result, 0, 1);
+            assert_eq!(count(game, "minecraft:diamond"), 2 + 64);
+            assert_eq!(known(game).emc, 1_000_000 - 64 * 8 * 1024);
+            // Then as long as the EMC lasts: what lies in the grid makes one more.
+            know(game, 3 * 8 * 1024 + 5, &[pearl]);
+            click(game, result, 0, 1);
+            assert_eq!(count(game, "minecraft:diamond"), 2 + 64 + 4);
+            assert_eq!(known(game).emc, 5);
+            game.put(9, Some(game.stack(pearl, 8)));
+            know(game, 10_000, &[pearl]);
+            assert_eq!(transfer_pearls(game), RecipeTransferResult::Moves);
+            know(game, 10_000, &[pearl]);
+            click(game, result, 0, 0);
+            assert_eq!(known(game).emc, 10_000 - 8 * 1024);
+            know(game, 10_000 - 8 * 1024, &[pearl, "minecraft:diamond"]);
+            assert!(known(game).learned.contains("minecraft:diamond"));
+            assert_eq!(cells(game), grid);
+            // Closed, the paid pearls are EMC again.
+            let player = game.uuid;
+            MenusServerHost::close_menu(game, player);
+            game.tell_closed();
+            let bought = LEFT.lock().unwrap().remove(&player).unwrap();
+            clear_grid(game, player, &bought);
+            assert_eq!(known(game).emc, 10_000);
+            assert!(cells(game).iter().all(Option::is_none));
+            assert_eq!(count(game, pearl), 0);
+        });
+    }
+
+    #[test]
+    fn a_viewer_lays_a_recipe_out_from_the_items_then_from_emc() {
+        use RecipeTransferResult::{Missing, Moves, NoRoom};
+        play(0x7AB_0202, |game| {
+            let (stone, pearl) = ("minecraft:cobblestone", "minecraft:ender_pearl");
+            let mut plan = bench::Plan::default();
+            plan[0] = Some(Ingredient::of(vec!["minecraft:dirt".into(), stone.into()]));
+            plan[4] = Some(Ingredient::of(vec![pearl.into()]));
+            game.put(3, Some(game.stack(stone, 40)));
+            game.put(9, Some(game.stack(pearl, 5)));
+            open_arcane(game, &[]);
+            know(game, 2_000, &[pearl]);
+            let before = arcane_wealth(game);
+            let player = game.uuid;
+            let counts = |game: &mut Game| {
+                let grid = cells(game);
+                [0, 4].map(|n| grid[n].as_ref().map_or(0, ItemStack::count))
+            };
+            let no_pearls = |game: &mut Game| {
+                let pearl = game.item(pearl).item();
+                for n in 0..36 {
+                    if game.slot(n).is_some_and(|stack| stack.item() == pearl) {
+                        game.put(n, None);
+                    }
+                }
+            };
+            // Only asked, nothing moves.
+            assert_eq!(transfer(game, player, &plan, false, true), Moves);
+            assert_eq!((counts(game), count(game, stone)), ([0, 0], 40));
+            assert_eq!(transfer(game, player, &plan, false, false), Moves);
+            assert_eq!(counts(game), [1, 1]);
+            // Again with Shift: what lay there is used too.
+            assert_eq!(transfer(game, player, &plan, true, false), Moves);
+            assert_eq!((counts(game), count(game, stone)), ([5, 5], 35));
+            // Without pearls, one is paid, and is EMC again when the grid is emptied.
+            know(game, 2_000, &[pearl]);
+            clear_grid(game, player, &[0; bench::CELLS]);
+            no_pearls(game);
+            let left = before - 5 * 1024;
+            assert_eq!(transfer(game, player, &plan, true, false), Moves);
+            assert_eq!((counts(game), known(game).emc), ([1, 1], 2_000 - 1024));
+            assert_eq!(arcane_wealth(game), left);
+            assert_eq!(transfer(game, player, &plan, false, false), Moves);
+            assert_eq!(known(game).emc, 2_000 - 1024);
+            // Too little EMC, or a locked item: the grid stays as it is.
+            know(game, 3, &[pearl]);
+            clear_grid(game, player, &[0; bench::CELLS]);
+            no_pearls(game);
+            assert_eq!(transfer(game, player, &plan, false, false), Missing);
+            assert_eq!(counts(game), [0, 0]);
+            // No room for what lies in the grid.
+            game.put(9, Some(game.stack(pearl, 1)));
+            assert_eq!(transfer(game, player, &plan, false, false), Moves);
+            for n in 0..36 {
+                game.put(n, Some(game.item("minecraft:diamond_pickaxe")));
+            }
+            assert_eq!(transfer(game, player, &plan, false, false), NoRoom);
+            assert_eq!(counts(game), [1, 1]);
+        });
+    }
+
+    #[test]
+    fn no_click_in_the_grid_makes_or_loses_anything() {
+        play(0x7AB_0201, |game| {
+            let ids = [
+                "minecraft:cobblestone",
+                "minecraft:ender_pearl",
+                "minecraft:diamond",
+            ];
+            let mut worn = game.item("minecraft:diamond_pickaxe");
+            worn.set_damage(700);
+            let start = [
+                (0, game.stack("minecraft:ender_pearl", 16)),
+                (1, game.stack("minecraft:ender_pearl", 16)),
+                (9, game.stack("minecraft:cobblestone", 64)),
+                (10, game.stack("minecraft:cobblestone", 30)),
+                (11, worn),
+                (12, game.stack("minecraft:bedrock", 12)),
+            ];
+            for (n, stack) in start {
+                game.put(n, Some(stack));
+            }
+            open_arcane(game, &ids);
+            know(game, 300_000, &ids);
+            let before = arcane_wealth(game);
+            let mut dice = Dice(77);
+            // Mostly the grid and its result.
+            let places: Vec<usize> = (GRID..ARCANE_PLACES)
+                .chain([RESULT; 6])
+                .chain([CRUCIBLE, SOCKET, LIST, LIST + 1, LIST + 2])
+                .collect();
+            let mut crafts = 0;
+            for turn in 0..12_000 {
+                if dice.below(12) == 0 {
+                    // A recipe laid out, as a player would.
+                    let one = game.item("minecraft:ender_pearl");
+                    let grid = cells(game);
+                    let player = game.uuid;
+                    if grid.iter().all(Option::is_none) && known(game).emc >= 8192 {
+                        let mut kept = kept(game, player).unwrap();
+                        let mut laid = vec![Some(one); 8];
+                        laid.push(None);
+                        put_grid(&*game, &mut kept, &laid).unwrap();
+                        save_kept(game, player, kept).unwrap();
+                        let mut knowledge = known(game);
+                        knowledge.emc -= 8192;
+                        save_knowledge(game, player, knowledge).unwrap();
+                    }
+                }
+                for event in dice.clicks(game, &places, ARCANE_PLACES) {
+                    let diamonds = count(game, "minecraft:diamond");
+                    game.tell(&event);
+                    let what = (turn, event.slot, event.button, event.mode);
+                    assert_eq!(arcane_wealth(game), before, "{what:?}");
+                    let inside = cells(game);
+                    let bedrock = game.item("minecraft:bedrock").item();
+                    let rock = inside.iter().flatten();
+                    let rock = rock.filter(|stack| stack.item() == bedrock);
+                    let rock: u32 = rock.map(ItemStack::count).sum();
+                    assert_eq!(count(game, "minecraft:bedrock") + rock, 12, "{what:?}");
+                    if event.slot == RESULT as i32 && count(game, "minecraft:diamond") > diamonds {
+                        crafts += 1;
+                    }
+                }
+                let player = game.uuid;
+                match dice.below(30) {
+                    0 => {
+                        let bought = opened(player).unwrap().bought;
+                        clear_grid(game, player, &bought);
+                    }
+                    1 | 2 => game.pick_up(),
+                    _ => {}
+                }
+                assert_eq!(arcane_wealth(game), before, "{turn}");
+            }
+            assert!(crafts > 20, "only {crafts} crafts");
+        });
+    }
+
     /// What the player's own game is told before it guesses a click.
     #[test]
     fn the_players_game_guesses_what_the_server_does() {
         use super::super::fake::alone;
         let _alone = alone();
         play(0x7AB_0090, |game| {
-            let menu = menu_id();
+            let menu = menu_id(false);
             let star = game.item("klein_star_ein");
             let diamond = game.item("minecraft:diamond");
             let bedrock = game.item("minecraft:bedrock");
@@ -2328,7 +3006,7 @@ mod tests {
                     may_place: true,
                     max_stack: 64,
                 };
-                TableMenu.menu_slot_rules(game, &mut event);
+                TableMenu { arcane: false }.menu_slot_rules(game, &mut event);
                 event.may_place
             };
             held::begin(Act::Click);
@@ -2359,7 +3037,7 @@ mod tests {
                     context: &empty,
                     may_pickup: true,
                 };
-                TableMenu.menu_slot_pickup(game, &mut event);
+                TableMenu { arcane: false }.menu_slot_pickup(game, &mut event);
                 event.may_pickup
             };
             let rich = |emc| {

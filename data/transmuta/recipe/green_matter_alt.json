@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:green_matter",
+  "key": {
+    "F": "transmuta:cyan_fuel",
+    "M": "transmuta:cyan_matter"
+  },
+  "pattern": [
+    "FFF",
+    "MMM",
+    "FFF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:green_matter"
+  }
+}

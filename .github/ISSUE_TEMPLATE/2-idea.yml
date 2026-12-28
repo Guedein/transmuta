@@ -1,0 +1,11 @@
+name: Idea or question / Idée ou question
+description: An idea, a wish, a question or an opinion. / Une idée, une envie, une question ou un avis.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Tell me / Dis-moi
+      description: Say what you think, good or bad. English or French. / Dis ce que tu penses, en bien ou en mal. En français ou en anglais.
+    validations:
+      required: true

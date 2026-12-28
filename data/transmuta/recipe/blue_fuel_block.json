@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:blue_fuel_block"
+  }
+}

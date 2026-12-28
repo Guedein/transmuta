@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "transmuta:high_covalence_dust",
+    "R": "transmuta:red_matter",
+    "E": "minecraft:ender_pearl",
+    "P": "transmuta:philosophers_stone",
+    "B": "minecraft:book"
+  },
+  "pattern": [
+    "HRH",
+    "EBP",
+    "HRH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:basic_alchemical_book"
+  }
+}

@@ -1,5 +1,6 @@
-//! The Klein Stars (`KleinStar`): items that hold EMC, charged by the collector, the relay and the
-//! transmutation table, and drawn on by whatever needs the player's fuel.
+//! The Klein Stars (`KleinStar`) and the bigger stars of Project Expansion (`ItemStar`): items that
+//! hold EMC, charged by the collector, the relay and the transmutation table, and drawn on by
+//! whatever needs the player's fuel.
 
 use std::sync::OnceLock;
 
@@ -7,25 +8,47 @@ use mod_api::*;
 
 use super::{NS, collector, rings, tools};
 
-/// The six stars and the most each one holds.
-pub const STARS: [(&str, u64); 6] = [
-    ("ein", 50_000),
-    ("zwei", 200_000),
-    ("drei", 800_000),
-    ("vier", 3_200_000),
-    ("sphere", 12_800_000),
-    ("omega", 51_200_000),
+/// The stars, each made of four of the one before.
+pub const STARS: [&str; 24] = [
+    "klein_star_ein",
+    "klein_star_zwei",
+    "klein_star_drei",
+    "klein_star_vier",
+    "klein_star_sphere",
+    "klein_star_omega",
+    "magnum_star_ein",
+    "magnum_star_zwei",
+    "magnum_star_drei",
+    "magnum_star_vier",
+    "magnum_star_sphere",
+    "magnum_star_omega",
+    "colossal_star_ein",
+    "colossal_star_zwei",
+    "colossal_star_drei",
+    "colossal_star_vier",
+    "colossal_star_sphere",
+    "colossal_star_omega",
+    "gargantuan_star_ein",
+    "gargantuan_star_zwei",
+    "gargantuan_star_drei",
+    "gargantuan_star_vier",
+    "gargantuan_star_sphere",
+    "gargantuan_star_omega",
 ];
 
-pub(super) static ITEMS: OnceLock<[ItemKey; 6]> = OnceLock::new();
-
-/// The most EMC the item holds; none when it is not a Klein Star.
-pub fn capacity(item: ItemKey) -> Option<u64> {
-    let n = ITEMS.get()?.iter().position(|key| *key == item)?;
-    Some(STARS[n].1)
+/// The most EMC the star at this place of the list holds: four times as much as the one before.
+const fn most(n: usize) -> u64 {
+    50_000 << (2 * n)
 }
 
-/// The EMC in a Klein Star; none for anything else.
+pub(super) static ITEMS: OnceLock<[ItemKey; STARS.len()]> = OnceLock::new();
+
+/// The most EMC the item holds; none when it is not a star.
+pub fn capacity(item: ItemKey) -> Option<u64> {
+    ITEMS.get()?.iter().position(|key| *key == item).map(most)
+}
+
+/// The EMC in a star; none for anything else.
 pub fn held(stack: &ItemStack) -> Option<u64> {
     capacity(stack.item()).map(|_| rings::stored(stack))
 }
@@ -117,9 +140,9 @@ impl MenuPart for RelayMenu {
 }
 
 pub fn register(registrar: &mut dyn Registrar) {
-    let items = STARS.map(|(name, _)| registrar.item_key(&format!("{NS}:klein_star_{name}")));
-    for (item, (_, max)) in items.into_iter().zip(STARS) {
-        registrar.item_part(item, Star(max));
+    let items = STARS.map(|name| registrar.item_key(&format!("{NS}:{name}")));
+    for (n, item) in items.into_iter().enumerate() {
+        registrar.item_part(item, Star(most(n)));
     }
     let _ = ITEMS.set(items);
     for tier in &collector::RELAYS {
@@ -129,6 +152,7 @@ pub fn register(registrar: &mut dyn Registrar) {
 
 #[cfg(test)]
 mod tests {
+    use super::super::FUELS;
     use super::*;
 
     #[test]
@@ -136,7 +160,36 @@ mod tests {
         assert_eq!(room(0, 50_000, 64), 64);
         assert_eq!(room(49_990, 50_000, 64), 10);
         assert_eq!(room(50_000, 50_000, 64), 0);
-        assert!(STARS.windows(2).all(|pair| pair[1].1 == 4 * pair[0].1));
+    }
+
+    #[test]
+    fn the_tags_list_the_stars_and_fuels_of_the_code() {
+        let stars = include_str!("../data/transmuta/tags/item/klein_stars.json");
+        let fuels = include_str!("../data/transmuta/tags/item/collector_fuel.json");
+        let ids = |file: &str| file.matches(':').count() - 1;
+        assert_eq!([ids(stars), ids(fuels)], [STARS.len(), FUELS.len()]);
+        for star in STARS {
+            assert!(stars.contains(&format!("\"{NS}:{star}\"")), "{star}");
+        }
+        for fuel in FUELS {
+            assert!(fuels.contains(&format!("\"{fuel}\"")), "{fuel}");
+        }
+    }
+
+    #[test]
+    fn each_star_holds_four_times_as_much_as_the_one_before() {
+        let holds = |name: &str| most(STARS.iter().position(|star| *star == name).unwrap());
+        assert_eq!(holds("klein_star_ein"), 50_000);
+        assert_eq!(holds("klein_star_omega"), 51_200_000);
+        assert_eq!(holds("magnum_star_ein"), 204_800_000);
+        assert_eq!(holds("magnum_star_omega"), 209_715_200_000);
+        assert_eq!(holds("colossal_star_ein"), 838_860_800_000);
+        assert_eq!(holds("colossal_star_omega"), 858_993_459_200_000);
+        assert_eq!(holds("gargantuan_star_ein"), 3_435_973_836_800_000);
+        assert_eq!(holds("gargantuan_star_omega"), 3_518_437_208_883_200_000);
+        assert!((1..STARS.len()).all(|n| most(n) == 4 * most(n - 1)));
+        // The game saves it as a signed number.
+        assert!(i64::try_from(most(STARS.len() - 1)).is_ok());
     }
 
     #[test]

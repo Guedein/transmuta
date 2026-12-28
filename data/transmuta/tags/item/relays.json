@@ -2,6 +2,22 @@
   "values": [
     "transmuta:relay_mk1",
     "transmuta:relay_mk2",
-    "transmuta:relay_mk3"
+    "transmuta:relay_mk3",
+    "transmuta:basic_relay",
+    "transmuta:dark_relay",
+    "transmuta:red_relay",
+    "transmuta:magenta_relay",
+    "transmuta:pink_relay",
+    "transmuta:purple_relay",
+    "transmuta:violet_relay",
+    "transmuta:blue_relay",
+    "transmuta:cyan_relay",
+    "transmuta:green_relay",
+    "transmuta:lime_relay",
+    "transmuta:yellow_relay",
+    "transmuta:orange_relay",
+    "transmuta:white_relay",
+    "transmuta:fading_relay",
+    "transmuta:final_relay"
   ]
 }

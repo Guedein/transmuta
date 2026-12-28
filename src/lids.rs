@@ -29,11 +29,16 @@ type Shown = HashMap<[i32; 3], (f64, f64)>;
 static SHOWN: Mutex<Option<Shown>> = Mutex::new(None);
 
 pub fn viewers(event: &ModContainerViewersEvent<'_>) {
+    watch(event.pos, event.viewers > 0);
+}
+
+/// Whether someone looks into the chest at `pos`.
+pub fn watch(pos: [i32; 3], seen: bool) {
     if let Ok(mut watched) = WATCHED.lock() {
-        if event.viewers > 0 {
-            watched.insert(event.pos);
+        if seen {
+            watched.insert(pos);
         } else {
-            watched.remove(&event.pos);
+            watched.remove(&pos);
         }
     }
 }
@@ -170,8 +175,9 @@ pub fn submit(host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>, nam
     let (axis, way, line) = hinge(facing.ok().flatten().unwrap_or("north"));
     let [side, top, inside] = ["side", "top", "inside"].map(|what| {
         let of = match what {
-            // Both condensers have one bottom, and so one inside.
-            "inside" => name.trim_end_matches("_mk1").trim_end_matches("_mk2"),
+            // The condensers have one bottom, and so one inside.
+            "inside" if name.contains("_advanced_") => "alchemical_chest",
+            "inside" => name.split("_mk").next().unwrap_or(name),
             _ => name,
         };
         format!("{NS}:block/{of}_{what}")
@@ -235,7 +241,12 @@ mod tests {
 
     #[test]
     fn the_model_and_the_lid_make_the_whole_chest() {
-        for name in ["alchemical_chest", "condenser_mk1", "condenser_mk2"] {
+        for name in [
+            "alchemical_chest",
+            "condenser_mk1",
+            "condenser_mk2",
+            "condenser_mk3",
+        ] {
             let path = format!("assets/{NS}/models/block/{name}_open.json");
             let model = std::fs::read_to_string(&path).unwrap();
             assert!(model.contains(&format!("{SKIRT:.3}")), "{path}");

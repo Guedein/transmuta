@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "V": "transmuta:violet_matter",
+    "N": "minecraft:nether_star",
+    "B": "minecraft:book"
+  },
+  "pattern": [
+    "VNV",
+    "VBV",
+    "VNV"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:knowledge_sharing_book"
+  }
+}

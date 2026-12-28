@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:yellow_collector",
+    "transmuta:orange_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:orange_collector"
+  }
+}

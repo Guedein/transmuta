@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/yellow_fuel_block"
+    }
+  }
+}

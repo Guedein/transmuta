@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:red_relay",
+    "transmuta:magenta_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magenta_relay"
+  }
+}

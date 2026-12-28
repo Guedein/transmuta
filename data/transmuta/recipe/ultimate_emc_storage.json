@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#c:ingots/ianthium",
+    "M": "transmuta:blue_matter",
+    "S": "transmuta:advanced_emc_storage"
+  },
+  "pattern": [
+    "AMA",
+    "MSM",
+    "AMA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:ultimate_emc_storage"
+  }
+}

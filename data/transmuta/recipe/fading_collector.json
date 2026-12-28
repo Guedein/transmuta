@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:white_collector",
+    "transmuta:fading_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:fading_collector"
+  }
+}

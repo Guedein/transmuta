@@ -1,0 +1,6 @@
+{
+  "parent": "transmuta:block/power_flower",
+  "textures": {
+    "flower": "transmuta:block/blue_power_flower"
+  }
+}

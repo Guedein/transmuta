@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:violet_matter",
+  "key": {
+    "F": "transmuta:purple_fuel",
+    "M": "transmuta:purple_matter"
+  },
+  "pattern": [
+    "FMF",
+    "FMF",
+    "FMF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:violet_matter"
+  }
+}

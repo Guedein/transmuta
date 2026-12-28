@@ -13,12 +13,17 @@ use mod_api::*;
 use super::{Mod, NS, SERVER_VALUES, eye, gem, item_key, klein, pedestal};
 
 /// The items there are: how many stack, how much they wear, and their EMC.
-const ITEMS: [(&str, i32, i32, Option<u64>); 40] = [
+const ITEMS: [(&str, i32, i32, Option<u64>); 70] = [
     ("minecraft:cobblestone", 64, 0, Some(1)),
     ("minecraft:stone", 64, 0, Some(1)),
     ("minecraft:ender_pearl", 16, 0, Some(1024)),
     ("minecraft:diamond", 64, 0, Some(8192)),
     ("minecraft:diamond_pickaxe", 1, 1561, Some(24_592)),
+    ("transmuta:infinite_fuel", 1, 0, Some(2_229_512)),
+    ("transmuta:infinite_steak", 1, 0, Some(2_229_000)),
+    ("transmuta:knowledge_sharing_book", 1, 0, None),
+    ("transmuta:matter_upgrader", 1, 0, None),
+    ("minecraft:dirt", 64, 0, Some(1)),
     ("minecraft:shulker_box", 1, 0, Some(2624)),
     ("minecraft:bundle", 1, 0, Some(76)),
     ("minecraft:bedrock", 64, 0, None),
@@ -31,6 +36,87 @@ const ITEMS: [(&str, i32, i32, Option<u64>); 40] = [
     ("transmuta:klein_star_vier", 1, 0, Some(1_572_864)),
     ("transmuta:klein_star_sphere", 1, 0, Some(6_291_456)),
     ("transmuta:klein_star_omega", 1, 0, Some(25_165_824)),
+    ("transmuta:magnum_star_ein", 1, 0, Some(100_663_296)),
+    ("transmuta:magnum_star_zwei", 1, 0, Some(402_653_184)),
+    ("transmuta:magnum_star_drei", 1, 0, Some(1_610_612_736)),
+    ("transmuta:magnum_star_vier", 1, 0, Some(6_442_450_944)),
+    ("transmuta:magnum_star_sphere", 1, 0, Some(25_769_803_776)),
+    ("transmuta:magnum_star_omega", 1, 0, Some(103_079_215_104)),
+    ("transmuta:colossal_star_ein", 1, 0, Some(412_316_860_416)),
+    (
+        "transmuta:colossal_star_zwei",
+        1,
+        0,
+        Some(1_649_267_441_664),
+    ),
+    (
+        "transmuta:colossal_star_drei",
+        1,
+        0,
+        Some(6_597_069_766_656),
+    ),
+    (
+        "transmuta:colossal_star_vier",
+        1,
+        0,
+        Some(26_388_279_066_624),
+    ),
+    (
+        "transmuta:colossal_star_sphere",
+        1,
+        0,
+        Some(105_553_116_266_496),
+    ),
+    (
+        "transmuta:colossal_star_omega",
+        1,
+        0,
+        Some(422_212_465_065_984),
+    ),
+    (
+        "transmuta:gargantuan_star_ein",
+        1,
+        0,
+        Some(1_688_849_860_263_936),
+    ),
+    (
+        "transmuta:gargantuan_star_zwei",
+        1,
+        0,
+        Some(6_755_399_441_055_744),
+    ),
+    (
+        "transmuta:gargantuan_star_drei",
+        1,
+        0,
+        Some(27_021_597_764_222_976),
+    ),
+    (
+        "transmuta:gargantuan_star_vier",
+        1,
+        0,
+        Some(108_086_391_056_891_904),
+    ),
+    (
+        "transmuta:gargantuan_star_sphere",
+        1,
+        0,
+        Some(432_345_564_227_567_616),
+    ),
+    (
+        "transmuta:gargantuan_star_omega",
+        1,
+        0,
+        Some(1_729_382_256_910_270_464),
+    ),
+    ("transmuta:orange_fuel", 64, 0, Some(8_589_934_592)),
+    ("transmuta:fading_fuel", 64, 0, Some(137_438_953_472)),
+    (
+        "transmuta:fading_fuel_block",
+        64,
+        0,
+        Some(1_236_950_581_248),
+    ),
     ("transmuta:white_alchemical_bag", 1, 0, Some(4_202)),
     ("transmuta:red_alchemical_bag", 1, 0, Some(4_202)),
     ("transmuta:gem_of_eternal_density", 1, 0, Some(4_227_334)),
@@ -41,6 +127,10 @@ const ITEMS: [(&str, i32, i32, Option<u64>); 40] = [
     ("minecraft:charcoal", 64, 0, Some(32)),
     ("minecraft:redstone", 64, 0, Some(64)),
     ("minecraft:coal", 64, 0, Some(128)),
+    ("transmuta:pink_fuel", 64, 0, Some(131_072)),
+    ("transmuta:raw_ianthium", 64, 0, None),
+    ("transmuta:ianthium_ingot", 64, 0, Some(256)),
+    ("transmuta:basic_emc_storage", 64, 0, Some(1000)),
     // What works on a pedestal; no test needs their EMC.
     ("transmuta:evertide_amulet", 1, 0, None),
     ("transmuta:volcanite_amulet", 1, 0, None),
@@ -134,7 +224,7 @@ impl Game {
     /// What the mod knows once it has started. The items have the same keys in every test.
     fn start_the_mod(&self) {
         let key = |name: &str| self.item(name).item();
-        let _ = klein::ITEMS.set(klein::STARS.map(|(n, _)| key(&format!("klein_star_{n}"))));
+        let _ = klein::ITEMS.set(klein::STARS.map(key));
         let _ = eye::ITEM.set(key("mercurial_eye"));
         let _ = gem::ITEM.set(key("gem_of_eternal_density"));
         let _ = gem::VOID.set(key("void_ring"));
@@ -390,6 +480,11 @@ impl KeysBackend for Game {
     }
 }
 impl RecipesBackend for Game {
+    fn recipe_ingredient_test(&self, ingredient: &Ingredient, stack: &ItemStack) -> bool {
+        ingredient
+            .items
+            .contains(&stack.item().id(self).to_string())
+    }
     fn recipe_ingredient_item_keys(
         &self,
         ingredient: &Ingredient,

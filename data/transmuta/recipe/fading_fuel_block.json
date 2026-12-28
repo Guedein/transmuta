@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:fading_fuel_block"
+  }
+}

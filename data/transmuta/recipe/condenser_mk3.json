@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "transmuta:magenta_matter_block",
+    "C": "transmuta:condenser_mk2"
+  },
+  "pattern": [
+    "MCM",
+    "CCC",
+    "MCM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:condenser_mk3"
+  }
+}

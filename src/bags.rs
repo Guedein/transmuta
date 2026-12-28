@@ -1,14 +1,17 @@
 //! The sixteen Alchemical Bags: 104 slots each player has for each colour, whichever bag of that
 //! colour they hold (`AlchemicalBag`, `AlchemicalBagAttachment`).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::atomic::Ordering;
 use std::sync::{Mutex, OnceLock};
 
 use mod_api::*;
 
 use super::clicks::{self, Drag, Stack};
 use super::repair;
-use super::{ConsoleLevel, NS, facts, gem, held, log_later, powers, pull, rings};
+use super::{
+    ConsoleLevel, NS, SERVER_TICKS, facts, gem, held, lids, log_later, powers, pull, rings, vault,
+};
 
 /// `DyeColor`'s names, in its order.
 pub const COLORS: [&str; 16] = [
@@ -107,7 +110,11 @@ fn menu_id() -> String {
 /// A bag a player has open.
 struct Open {
     window: i32,
+    /// Whose bag it is.
+    owner: u128,
     color: usize,
+    /// The coloured chest it was opened with, rather than a bag in the hand.
+    chest: Option<[i32; 3]>,
     /// The inventory number of the slot holding the bag: a hotbar slot, or 40 for the off hand.
     held: usize,
     drag: Drag,
@@ -124,6 +131,11 @@ type Working = (usize, usize, usize);
 /// How many active bands, active gems and talismans each player's bag of a colour holds, so that an unopened bag is read
 /// once and not every tick. Everything that writes a bag's contents updates it.
 static BANDS: Mutex<BTreeMap<(u128, usize), Working>> = Mutex::new(BTreeMap::new());
+/// What a comparator reads of a bag, known with the bands.
+static FULL: Mutex<BTreeMap<(u128, usize), i32>> = Mutex::new(BTreeMap::new());
+/// A bag as it was at a tick, for the hoppers that ask for each slot in turn.
+type Glance = (u128, usize, u32, Vec<Option<ItemStack>>);
+static GLANCE: Mutex<Option<Glance>> = Mutex::new(None);
 
 /// The bags' item keys, by colour.
 static KEYS: OnceLock<Vec<ItemKey>> = OnceLock::new();
@@ -132,7 +144,7 @@ pub fn color_by_key(item: ItemKey) -> Option<usize> {
     KEYS.get()?.iter().position(|key| *key == item)
 }
 
-fn note_bands(player: u128, color: usize, slots: &[Option<ItemStack>]) -> Working {
+fn note_bands(host: &dyn Host, player: u128, color: usize, slots: &[Option<ItemStack>]) -> Working {
     let count = |active: fn(&ItemStack) -> bool| {
         slots.iter().flatten().filter(|stack| active(stack)).count()
     };
@@ -143,6 +155,21 @@ fn note_bands(player: u128, color: usize, slots: &[Option<ItemStack>]) -> Workin
     );
     if let Ok(mut all) = BANDS.lock() {
         all.insert((player, color), found);
+    }
+    if let Ok(mut all) = FULL.lock() {
+        let parts = slots.iter().flatten().map(|stack| {
+            let most = facts::of(host, stack.item()).stacks.max(1);
+            f64::from(stack.count()) / f64::from(most)
+        });
+        let full = parts.sum::<f64>() / SLOTS as f64;
+        let some = slots.iter().any(Option::is_some);
+        all.insert(
+            (player, color),
+            (full * 14.0).floor() as i32 + i32::from(some),
+        );
+    }
+    if let Ok(mut glance) = GLANCE.lock() {
+        *glance = None;
     }
     found
 }
@@ -172,7 +199,7 @@ pub fn active(host: &mut dyn ServerHost, player: u128, color: usize) -> Working 
         .and_then(|all| all.get(&(player, color)).copied());
     known.unwrap_or_else(|| {
         let slots = read(host, player, color).unwrap_or_default();
-        note_bands(player, color, &slots)
+        note_bands(&*host, player, color, &slots)
     })
 }
 
@@ -197,16 +224,168 @@ pub fn take_in(
     Ok(left.map(|left| left.stack))
 }
 
-/// Shows the bag's contents again if the player has it open.
-pub fn refresh(host: &mut dyn ServerHost, player: u128, color: usize) {
-    let window = OPEN.lock().ok().and_then(|open| {
-        let bag = open.get(&player).filter(|bag| bag.color == color)?;
-        Some(bag.window)
-    });
-    if let Some(window) = window
-        && let Some(items) = read(host, player, color)
+/// Shows the bag's contents again to each player who looks into it.
+pub fn refresh(host: &mut dyn ServerHost, owner: u128, color: usize) {
+    let seen = |(player, bag): (&u128, &Open)| {
+        (bag.owner == owner && bag.color == color).then_some((*player, bag.window))
+    };
+    let windows: Vec<_> = OPEN
+        .lock()
+        .map(|open| open.iter().filter_map(seen).collect())
+        .unwrap_or_default();
+    if !windows.is_empty()
+        && let Some(items) = read(host, owner, color)
     {
-        show(host, player, window, items);
+        for (player, window) in windows {
+            show(host, player, window, items.clone());
+        }
+    }
+}
+
+/// What a comparator reads of a bag, once something read or wrote it.
+pub fn fullness(owner: u128, color: usize) -> Option<i32> {
+    FULL.lock().ok()?.get(&(owner, color)).copied()
+}
+
+/// What a slot of a bag holds, as it was read at this tick.
+pub fn peek(
+    host: &mut dyn ServerHost,
+    owner: u128,
+    color: usize,
+    slot: usize,
+) -> Option<ItemStack> {
+    let now = SERVER_TICKS.load(Ordering::Relaxed);
+    if let Ok(glance) = GLANCE.lock()
+        && let Some((whose, which, when, slots)) = glance.as_ref()
+        && (*whose, *which, *when) == (owner, color, now)
+    {
+        return slots.get(slot)?.clone();
+    }
+    let slots = read(host, owner, color)?;
+    let found = slots.get(slot).cloned().flatten();
+    if let Ok(mut glance) = GLANCE.lock() {
+        *glance = Some((owner, color, now, slots));
+    }
+    found
+}
+
+/// Changes one slot of a bag, read again for it; how many items moved.
+pub fn change_slot(
+    host: &mut dyn ServerHost,
+    owner: u128,
+    color: usize,
+    slot: usize,
+    how: impl FnOnce(&dyn Host, &mut Option<ItemStack>) -> u32,
+) -> u32 {
+    if host.player(owner).is_none() {
+        return 0;
+    }
+    let Some(mut slots) = read(host, owner, color) else {
+        return 0;
+    };
+    let Some(at) = slots.get_mut(slot) else {
+        return 0;
+    };
+    let moved = how(&*host, at);
+    if moved == 0 || save(host, owner, color, &slots).is_err() {
+        return 0;
+    }
+    changed_outside(owner, color);
+    moved
+}
+
+/// A hopper's or a pipe's move may still be undone: what is known of the bag is read again.
+fn changed_outside(owner: u128, color: usize) {
+    if let Ok(mut stale) = STALE.lock() {
+        stale.insert((owner, color));
+    }
+    if let Ok(mut bands) = BANDS.lock() {
+        bands.remove(&(owner, color));
+    }
+    if let Ok(mut full) = FULL.lock() {
+        full.remove(&(owner, color));
+    }
+}
+
+/// Puts a stack in the bag from outside; how many items went in.
+pub fn insert_outside(
+    host: &mut dyn ServerHost,
+    owner: u128,
+    color: usize,
+    stack: ItemStack,
+) -> u32 {
+    if host.player(owner).is_none() {
+        return 0;
+    }
+    let count = stack.count();
+    let left = match take_in(host, owner, color, stack) {
+        Ok(left) => left.map_or(0, |left| left.count()),
+        Err(_) => count,
+    };
+    if left < count {
+        changed_outside(owner, color);
+    }
+    count - left
+}
+
+/// The bags a hopper changed, to be shown again at the next tick.
+static STALE: Mutex<BTreeSet<(u128, usize)>> = Mutex::new(BTreeSet::new());
+
+/// Opens the bag `color` of `owner` for `player`, out of the chest at `pos`.
+pub fn open_chest(
+    host: &mut dyn ServerHost,
+    player: u128,
+    owner: u128,
+    color: usize,
+    pos: [i32; 3],
+) -> Option<InteractionResult> {
+    let title = Text::translate(
+        format!("block.{NS}.{}_advanced_alchemical_chest", COLORS[color]),
+        vec![],
+    );
+    open_menu(host, player, title, |window| Open {
+        window,
+        owner,
+        color,
+        chest: Some(pos),
+        held: held::NOTHING,
+        drag: Drag::default(),
+        fresh: true,
+    })
+}
+
+fn open_menu(
+    host: &mut dyn ServerHost,
+    uuid: u128,
+    title: Text,
+    bag: impl FnOnce(i32) -> Open,
+) -> Option<InteractionResult> {
+    let player = host.player(uuid)?;
+    let menu = host
+        .menu_keys()
+        .into_iter()
+        .find(|key| key.id(&*host) == menu_id())?;
+    // The window's number comes with the opening, and the slot has to be told before.
+    let mut bag = bag(0);
+    let told = held::message(bag.held);
+    match player.open_mod_menu(host, menu, title, told, None, MenuReplace::CloseFirst) {
+        Ok(window) => {
+            bag.window = window?;
+            if let Some(pos) = bag.chest {
+                lids::watch(pos, true);
+            }
+            if let Ok(mut open) = OPEN.lock() {
+                open.insert(uuid, bag);
+            }
+            Some(InteractionResult::SuccessServer)
+        }
+        Err(error) => {
+            log_later(
+                ConsoleLevel::Warn,
+                format!("the bag did not open: {error:?}"),
+            );
+            Some(InteractionResult::Fail)
+        }
     }
 }
 
@@ -229,7 +408,7 @@ fn save(
     CONTENTS[color]
         .set(host, Holder::Player(player), list)
         .map_err(|error| format!("saving it: {error:?}"))?;
-    note_bands(player, color, slots);
+    note_bands(&*host, player, color, slots);
     Ok(())
 }
 
@@ -260,34 +439,29 @@ impl ItemPart for Bag {
             vec![],
         );
         let title = host.hover_name_text(event.stack).unwrap_or(title);
-        let menu = host
-            .menu_keys()
-            .into_iter()
-            .find(|key| key.id(&*host) == menu_id())?;
-        let told = held::message(held);
-        match player.open_mod_menu(host, menu, title, told, None, MenuReplace::CloseFirst) {
-            Ok(window) => {
-                let window = window?;
-                if let Ok(mut open) = OPEN.lock() {
-                    let bag = Open {
-                        window,
-                        color,
-                        held,
-                        drag: Drag::default(),
-                        fresh: true,
-                    };
-                    open.insert(event.player, bag);
-                }
-                Some(InteractionResult::SuccessServer)
-            }
-            Err(error) => {
-                log_later(
-                    ConsoleLevel::Warn,
-                    format!("the bag did not open: {error:?}"),
-                );
-                Some(InteractionResult::Fail)
-            }
+        open_menu(host, event.player, title, |window| Open {
+            window,
+            owner: event.player,
+            color,
+            chest: None,
+            held,
+            drag: Drag::default(),
+            fresh: true,
+        })
+    }
+
+    /// Sneaking, a bag gives its colour to a chest.
+    fn use_on(&self, host: HostSide<'_>, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
+        let HostSide::Server(host) = host else {
+            return None;
+        };
+        let uuid = event.player;
+        let sneaks = host.player(uuid)?.entity().is_shift_key_down(&*host);
+        if sneaks != Some(true) {
+            return None;
         }
+        let color = color_of(&*host, event.stack)?;
+        vault::recolor(host, uuid, event.pos, color)
     }
 }
 
@@ -330,7 +504,11 @@ impl Stack for Held {
 
 /// What the bag `color` of `player` holds. An unreadable save is an error, never an empty bag:
 /// writing over it would lose what it kept.
-fn read(host: &mut dyn ServerHost, player: u128, color: usize) -> Option<Vec<Option<ItemStack>>> {
+pub fn read(
+    host: &mut dyn ServerHost,
+    player: u128,
+    color: usize,
+) -> Option<Vec<Option<ItemStack>>> {
     let list = match CONTENTS[color].get_existing(host, Holder::Player(player)) {
         Ok(list) => list.unwrap_or_default(),
         Err(error) => {
@@ -364,18 +542,37 @@ fn read(host: &mut dyn ServerHost, player: u128, color: usize) -> Option<Vec<Opt
 
 /// Shows the bags opened since the last tick. Called each server tick.
 pub fn show_opened(host: &mut dyn ServerHost) {
+    let stale = STALE.lock().map(|mut stale| std::mem::take(&mut *stale));
+    for (owner, color) in stale.unwrap_or_default() {
+        refresh(host, owner, color);
+    }
+    let gone: Vec<_> = OPEN
+        .lock()
+        .map(|open| {
+            let chests = open.iter().filter_map(|(player, bag)| {
+                Some((*player, bag.window, bag.owner, bag.color, bag.chest?))
+            });
+            chests.collect()
+        })
+        .unwrap_or_default();
+    for (player, window, owner, color, pos) in gone {
+        if !reaches(&*host, player, owner, color, pos) {
+            held::close(host, player, window);
+        }
+    }
     let fresh: Vec<_> = OPEN
         .lock()
         .map(|mut open| {
             open.iter_mut()
                 .filter_map(|(player, bag)| {
-                    std::mem::take(&mut bag.fresh).then_some((*player, bag.window, bag.color))
+                    std::mem::take(&mut bag.fresh)
+                        .then_some((*player, bag.window, bag.owner, bag.color))
                 })
                 .collect()
         })
         .unwrap_or_default();
-    for (player, window, color) in fresh {
-        match read(host, player, color) {
+    for (player, window, owner, color) in fresh {
+        match read(host, owner, color) {
             Some(items) => {
                 let held = items.iter().flatten().count();
                 log_later(
@@ -389,6 +586,20 @@ pub fn show_opened(host: &mut dyn ServerHost) {
     }
 }
 
+/// Whether `player` may still look into the bag of `owner` with the chest at `pos`.
+fn reaches(host: &dyn ServerHost, player: u128, owner: u128, color: usize, pos: [i32; 3]) -> bool {
+    let near = || {
+        let player = host.player(player)?;
+        let level = player.level(host)?;
+        let from = player.entity().position(host)?;
+        let away: f64 = (0..3)
+            .map(|n| (from[n] - f64::from(pos[n]) - 0.5).powi(2))
+            .sum();
+        Some(away <= 64.0 && vault::chest_at(host, level, pos) == Some((color, owner)))
+    };
+    host.player(owner).is_some() && near() == Some(true)
+}
+
 fn show(host: &mut dyn ServerHost, player: u128, window: i32, items: Vec<Option<ItemStack>>) {
     if let Err(error) = host.menu_set_items(player, window, items) {
         log_later(
@@ -400,13 +611,14 @@ fn show(host: &mut dyn ServerHost, player: u128, window: i32, items: Vec<Option<
 
 /// A click in an open bag; false when the window is not a bag's.
 pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
-    let Some((color, held, drag)) = OPEN.lock().ok().and_then(|open| {
+    let Some((owner, color, chest, held, drag)) = OPEN.lock().ok().and_then(|open| {
         let bag = open.get(&event.uuid)?;
-        (bag.window == event.window).then(|| (bag.color, bag.held, bag.drag.clone()))
+        (bag.window == event.window)
+            .then(|| (bag.owner, bag.color, bag.chest, bag.held, bag.drag.clone()))
     }) else {
         return false;
     };
-    let drag = match answer(host, event, color, held, drag) {
+    let drag = match answer(host, event, (owner, color, chest), held, drag) {
         Ok(drag) => drag,
         Err(why) => {
             log_later(
@@ -414,7 +626,7 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
                 format!("a click in the {} bag was refused: {why}", COLORS[color]),
             );
             // The player's game may have guessed something else.
-            refresh(host, event.uuid, color);
+            refresh(host, owner, color);
             Drag::default()
         }
     };
@@ -429,22 +641,28 @@ pub fn clicked(host: &mut dyn ServerHost, event: &MenuClickedEvent) -> bool {
 fn answer(
     host: &mut dyn ServerHost,
     event: &MenuClickedEvent,
-    color: usize,
+    (owner, color, chest): (u128, usize, Option<[i32; 3]>),
     held: usize,
     drag: Drag,
 ) -> Result<Drag, String> {
     let player = host.player(event.uuid).ok_or("no player")?;
-    let bag = held::still(&*host, player, held);
-    if bag.and_then(|bag| color_of(&*host, &bag)) != Some(color) {
+    let still = match chest {
+        Some(pos) => reaches(&*host, event.uuid, owner, color, pos),
+        None => {
+            let bag = held::still(&*host, player, held);
+            bag.and_then(|bag| color_of(&*host, &bag)) == Some(color)
+        }
+    };
+    if !still {
         held::close(host, event.uuid, event.window);
         return Ok(Drag::default());
     }
-    let slots = read(host, event.uuid, color).ok_or("its contents can't be read")?;
+    let slots = read(host, owner, color).ok_or("its contents can't be read")?;
     let click = (event.slot, event.button, event.mode);
-    let (drag, items) = own_click(host, event, held, drag, slots, click, |host, slots| {
-        save(host, event.uuid, color, slots)
+    let (drag, _) = own_click(host, event, held, drag, slots, click, |host, slots| {
+        save(host, owner, color, slots)
     })?;
-    show(host, event.uuid, event.window, items);
+    refresh(host, owner, color);
     Ok(drag)
 }
 
@@ -545,8 +763,11 @@ pub fn closed(event: &MenuClosedEvent) {
         && open
             .get(&event.uuid)
             .is_some_and(|bag| bag.window == event.window)
+        && let Some(bag) = open.remove(&event.uuid)
+        && let Some(pos) = bag.chest
+        && !open.values().any(|other| other.chest == Some(pos))
     {
-        open.remove(&event.uuid);
+        lids::watch(pos, false);
     }
 }
 
@@ -556,6 +777,15 @@ pub fn forget_all() {
     }
     if let Ok(mut bands) = BANDS.lock() {
         bands.clear();
+    }
+    if let Ok(mut full) = FULL.lock() {
+        full.clear();
+    }
+    if let Ok(mut glance) = GLANCE.lock() {
+        *glance = None;
+    }
+    if let Ok(mut stale) = STALE.lock() {
+        stale.clear();
     }
 }
 
@@ -651,6 +881,8 @@ mod tests {
                 save(game, player, 0, &inside).unwrap();
                 let open = Open {
                     window: 1,
+                    owner: player,
+                    chest: None,
                     color: 0,
                     held,
                     drag: Drag::default(),
@@ -706,6 +938,8 @@ mod tests {
             save(game, player, 0, &inside).unwrap();
             let open = Open {
                 window: 1,
+                owner: player,
+                chest: None,
                 color: 0,
                 held: 0,
                 drag: Drag::default(),

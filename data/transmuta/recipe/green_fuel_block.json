@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:green_fuel_block"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": "minecraft:glass",
+    "D": "#c:ingots/ianthium",
+    "R": "transmuta:basic_relay"
+  },
+  "pattern": [
+    "GGG",
+    "DRD",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "transmuta:emc_pipe"
+  }
+}

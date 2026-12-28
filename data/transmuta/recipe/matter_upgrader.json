@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "L": "transmuta:basic_emc_link",
+    "C": "transmuta:basic_collector",
+    "P": "transmuta:basic_power_flower",
+    "M": "minecraft:lime_dye",
+    "R": "transmuta:basic_relay",
+    "D": "transmuta:dark_matter"
+  },
+  "pattern": [
+    "LCL",
+    "PMR",
+    "LDL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:matter_upgrader"
+  }
+}

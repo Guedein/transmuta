@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:blue_matter_block"
+  ],
+  "result": {
+    "count": 4,
+    "id": "transmuta:blue_matter"
+  }
+}

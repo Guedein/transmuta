@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:transmutation_table",
+    "minecraft:crafting_table"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:arcane_transmutation_table"
+  }
+}

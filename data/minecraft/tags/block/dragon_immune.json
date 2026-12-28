@@ -5,6 +5,21 @@
     "transmuta:red_matter_block",
     "transmuta:dm_furnace",
     "transmuta:rm_furnace",
-    "transmuta:dm_pedestal"
+    "transmuta:dm_pedestal",
+    "transmuta:magenta_matter_block",
+    "transmuta:pink_matter_block",
+    "transmuta:purple_matter_block",
+    "transmuta:violet_matter_block",
+    "transmuta:blue_matter_block",
+    "transmuta:cyan_matter_block",
+    "transmuta:green_matter_block",
+    "transmuta:lime_matter_block",
+    "transmuta:yellow_matter_block",
+    "transmuta:orange_matter_block",
+    "transmuta:white_matter_block",
+    "transmuta:fading_matter_block",
+    "transmuta:compact_sun",
+    "transmuta:condenser_mk3",
+    "transmuta:transmutation_interface"
   ]
 }

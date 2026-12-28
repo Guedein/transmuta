@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "transmuta:colossal_star_omega",
+    "N": "minecraft:nether_star"
+  },
+  "pattern": [
+    "SSS",
+    "SNS",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:final_star_shard"
+  }
+}

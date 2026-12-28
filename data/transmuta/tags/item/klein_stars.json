@@ -5,6 +5,24 @@
     "transmuta:klein_star_drei",
     "transmuta:klein_star_vier",
     "transmuta:klein_star_sphere",
-    "transmuta:klein_star_omega"
+    "transmuta:klein_star_omega",
+    "transmuta:magnum_star_ein",
+    "transmuta:magnum_star_zwei",
+    "transmuta:magnum_star_drei",
+    "transmuta:magnum_star_vier",
+    "transmuta:magnum_star_sphere",
+    "transmuta:magnum_star_omega",
+    "transmuta:colossal_star_ein",
+    "transmuta:colossal_star_zwei",
+    "transmuta:colossal_star_drei",
+    "transmuta:colossal_star_vier",
+    "transmuta:colossal_star_sphere",
+    "transmuta:colossal_star_omega",
+    "transmuta:gargantuan_star_ein",
+    "transmuta:gargantuan_star_zwei",
+    "transmuta:gargantuan_star_drei",
+    "transmuta:gargantuan_star_vier",
+    "transmuta:gargantuan_star_sphere",
+    "transmuta:gargantuan_star_omega"
   ]
 }

@@ -1,0 +1,14 @@
+{
+  "template": "minecraft:obsidian",
+  "properties": {
+    "hardness": 2000000.0,
+    "explosion_resistance": 6000000.0,
+    "requires_tool": true,
+    "light": 4,
+    "map_color": 20
+  },
+  "components": {
+    "minecraft:rarity": "common"
+  },
+  "item": true
+}

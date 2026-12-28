@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:yellow_matter",
+  "key": {
+    "F": "transmuta:lime_fuel",
+    "M": "transmuta:lime_matter"
+  },
+  "pattern": [
+    "FFF",
+    "MMM",
+    "FFF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:yellow_matter"
+  }
+}

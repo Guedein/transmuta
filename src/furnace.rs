@@ -124,6 +124,9 @@ fn is_fuel(stack: &ItemStack) -> Option<bool> {
     if klein::held(stack).is_some() {
         return Some(true);
     }
+    if let Some(lit) = super::endless::lights(stack) {
+        return Some(lit);
+    }
     known(|known| known.burns.contains(&stack.item()))
 }
 
@@ -348,11 +351,16 @@ fn work(
         if lit == 0
             && let Some(fuel) = slots[FUEL].clone()
         {
-            let burn = host.item_burn_time(fuel.stack.item()).unwrap_or(0);
+            let burn = super::endless::burn(&*host, &fuel.stack)
+                .or_else(|| host.item_burn_time(fuel.stack.item()))
+                .unwrap_or(0);
             lit = kind.burn_ticks(u32::try_from(burn).unwrap_or(0));
             lit_for = lit;
             if lit > 0 {
-                slots[FUEL] = if fuel.count() > 1 {
+                slots[FUEL] = if let Some(left) = super::endless::after_burning(&*host, &fuel.stack)
+                {
+                    Some(Held::known(&*host, left))
+                } else if fuel.count() > 1 {
                     Some(fuel.with(fuel.count() - 1))
                 } else {
                     let id = fuel.stack.item().id(&*host).to_string();
@@ -460,7 +468,7 @@ const FLAME: [[f32; 4]; 7] = [
 ];
 
 /// The shaft and the head of the arrow, in 24 by 16.
-fn arrow_shape() -> Vec<[f32; 4]> {
+pub fn arrow_shape() -> Vec<[f32; 4]> {
     let mut parts = vec![[1.0, 6.0, 14.0, 4.0]];
     for i in 0..8u8 {
         let i = f32::from(i);

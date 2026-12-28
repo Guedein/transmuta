@@ -1,10 +1,12 @@
 id = "transmuta"
 name = "Transmuta"
-version = "1.0.2"
+version = "1.2.0"
 description = "Alchemy for Horizon: turn items into EMC and EMC into items, with a transmutation table, energy collectors and condensers, matter tools and armour, rings, amulets and alchemical bags."
 authors = ["Guedein"]
 license = "MIT"
-credits = "Unofficial, and not made, endorsed or supported by the ProjectE team. Ported from the MIT-licensed code of ProjectE (Copyright (c) 2020 Sin Tachikawa; SinKillerJ, pupnewfster, MaPePeR and contributors), itself a remake of Equivalent Exchange 2 by x3n0ph0b3. No art or sounds of either are included."
+homepage = "https://github.com/Guedein/transmuta"
+issues = "https://github.com/Guedein/transmuta/issues"
+credits = "Unofficial, and not made, endorsed or supported by the ProjectE team. Ported from the MIT-licensed code of ProjectE (Copyright (c) 2020 Sin Tachikawa; SinKillerJ, pupnewfster, MaPePeR and contributors), itself a remake of Equivalent Exchange 2 by x3n0ph0b3. Its higher fuels, matters and stars come from the MIT-licensed code of Project Expansion (Copyright (c) 2025 Donovan_DMC), whose author did not make or endorse it either. No art or sounds of any of them are included."
 api = "0.2"
 side = "both"
 # registries: "May add blocks, items, mob effects and entity types to your worlds".
@@ -12,5 +14,5 @@ capabilities = ["registries"]
 ported_from = { id = "projecte", version = "1.1.0", license = "MIT", url = "https://github.com/sinkillerj/ProjectE" }
 
 [wasm]
-sha512 = "14cd38c8951f7954cb226f9788589c5d17442ba28dea4e750c197a25f5949310ffdeb0dfedac6694e93116d078ad8b516adedb5a82eab4866fd13b3f3ab70bd2"
+sha512 = "8943303608be55c7de6fe0d88029e1dd1ad2812324b48572a1c1dfd5fb0f4145c9104803807cd1dc12a1fd13c84050b119368d00e424bc9b894f529bfd95c523"
 toolchain = "1.99.1 58cf8f9c35b355199727627d07ae34a4e2846d67"

@@ -2,6 +2,13 @@
   "values": [
     "transmuta:dark_matter_block",
     "transmuta:dm_furnace",
-    "transmuta:dm_pedestal"
+    "transmuta:dm_pedestal",
+    "transmuta:dark_collector",
+    "transmuta:dark_relay",
+    "transmuta:dark_power_flower",
+    "transmuta:dark_emc_link",
+    "transmuta:ianthium_ore",
+    "transmuta:deepslate_ianthium_ore",
+    "transmuta:emc_refinery"
   ]
 }

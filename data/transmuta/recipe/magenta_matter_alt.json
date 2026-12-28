@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:magenta_matter",
+  "key": {
+    "F": "transmuta:aeternalis_fuel",
+    "M": "transmuta:red_matter"
+  },
+  "pattern": [
+    "FFF",
+    "MMM",
+    "FFF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magenta_matter"
+  }
+}

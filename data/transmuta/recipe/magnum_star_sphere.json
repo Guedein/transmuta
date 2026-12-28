@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:magnum_star_vier",
+    "transmuta:magnum_star_vier",
+    "transmuta:magnum_star_vier",
+    "transmuta:magnum_star_vier"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magnum_star_sphere"
+  }
+}

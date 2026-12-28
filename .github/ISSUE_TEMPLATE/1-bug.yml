@@ -1,0 +1,38 @@
+name: Bug or problem / Bug ou problème
+description: Something doesn't work, looks wrong or seems unfair. / Quelque chose ne marche pas, s'affiche mal ou paraît injuste.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! No report is too small, and it doesn't have to be perfect. English or French, as you like.
+
+        Merci ! Aucun signalement n'est trop petit, et il n'a pas besoin d'être parfait. En français ou en anglais, comme tu veux.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens? / Que se passe-t-il ?
+      description: What you did, what happened, and what you expected. A picture or a video helps a lot. / Ce que tu as fait, ce qui s'est passé et ce que tu attendais. Une image ou une vidéo aide beaucoup.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Transmuta version / Version de Transmuta
+      description: It is in the list of mods in the game. / Elle est dans la liste des mods du jeu.
+      placeholder: 1.2.0
+  - type: dropdown
+    id: system
+    attributes:
+      label: Computer / Ordinateur
+      options: [Windows, macOS, Linux]
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where? / Où ?
+      options: [Alone / Seul, On a server or with friends / Sur un serveur ou avec des amis]
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else? / Autre chose ?
+      description: Your other mods, or the file logs/latest.log of the game's folder. Look through it first and take out anything private, this page is public. / Tes autres mods, ou le fichier logs/latest.log du dossier du jeu. Relis-le d'abord et enlève ce qui est privé, cette page est publique.

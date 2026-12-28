@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/purple_emc_link"
+    }
+  }
+}

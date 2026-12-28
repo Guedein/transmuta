@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "transmuta:blue_compressed_collector",
+    "L": "transmuta:blue_emc_link",
+    "R": "transmuta:blue_relay"
+  },
+  "pattern": [
+    "CLC",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:blue_power_flower"
+  }
+}

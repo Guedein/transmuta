@@ -2,6 +2,18 @@
   "replace": false,
   "values": [
     "transmuta:dark_matter_block",
-    "transmuta:red_matter_block"
+    "transmuta:red_matter_block",
+    "transmuta:magenta_matter_block",
+    "transmuta:pink_matter_block",
+    "transmuta:purple_matter_block",
+    "transmuta:violet_matter_block",
+    "transmuta:blue_matter_block",
+    "transmuta:cyan_matter_block",
+    "transmuta:green_matter_block",
+    "transmuta:lime_matter_block",
+    "transmuta:yellow_matter_block",
+    "transmuta:orange_matter_block",
+    "transmuta:white_matter_block",
+    "transmuta:fading_matter_block"
   ]
 }

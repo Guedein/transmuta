@@ -12,6 +12,10 @@ Transmuta is an unofficial port of the MIT-licensed code of [ProjectE](https://g
 not made, endorsed or supported by the ProjectE team: report its problems here, never to them.** The licence is kept
 unchanged in [LICENSE](LICENSE), and [NOTICE](NOTICE) says what was taken from the original. Its pictures are its own.
 
+Since 1.2.0 it also has the fuels, the matters, the stars, the collectors, the relays, the power flowers, the
+EMC links, the pipes and the machines of [Project Expansion](https://github.com/DonovanDMC/ProjectExpansion) (MIT, Copyright (c) 2025 Donovan_DMC), whose author
+did not make this mod and does not support it either.
+
 It is a WebAssembly mod: the same `transmuta.hmod` runs on macOS, Windows and Linux.
 
 ## What it does
@@ -20,16 +24,35 @@ It is a WebAssembly mod: the same `transmuta.hmod` runs on macOS, Windows and Li
 - **Transmutation Table and Tablet**: burn an item to learn it and gain its EMC, then make it again. Your EMC and what
   you learned are saved with you and kept when you die.
 - **Philosopher's Stone**: changes blocks in the world, opens a crafting grid anywhere and makes the alchemical fuels.
-- **Machines**: Energy Collectors and Anti-Matter Relays MK1 to MK3, Energy Condensers MK1 and MK2, Alchemical Chest,
+- **Machines**: collectors, relays, Energy Condensers MK1 to MK3, Alchemical Chest,
   Dark and Red Matter Furnaces, Dark Matter Pedestal.
 - **Gear**: dark and red matter tools that dig wider as they charge, dark matter, red matter and gem armour.
 - **Trinkets**: rings, amulets, stones, Klein Stars, sixteen Alchemical Bags, the Gem of Eternal Density, the Watch of
   Flowing Time, the Repair Talisman, the Mercurial Eye, Divining Rods, Novas and the Interdiction Torch.
-- **Commands** for operators, under `/transmuta`, and twelve settings in Options > Mods.
+- **For the end of the game**: twelve more fuels and twelve more matters, from magenta to fading, and eighteen bigger
+  stars (Magnum, Colossal and Gargantuan), the last of which holds 3.5 quintillion EMC. Sixteen collectors and
+  sixteen relays, each six times stronger than the one before.
+- **EMC by itself**: power flowers send you EMC while the area they stand in is loaded, and EMC links burn what hoppers bring and sell you, or
+  your hoppers and pipes, the item you choose. A Compact Sun multiplies a flower or a collector by 40.
+- **EMC networks**: five EMC storages, pipes with five upgrades, and a wrench to set their sides. Ianthium, a new ore, and the
+  refinery that turns it into ingots. The Energy Condenser MK3, a larger and faster MK2, and an interface for the networks of
+  other mods.
+- **Extras**: endless fuel and steak paid in EMC, a book that shares what you know, an upgrader for machines already placed,
+  the Alchemical Collection enchantment, your EMC on screen, and a lock (Alt + click) for items you want to keep.
+- **Travel and storage**: four Alchemical Books take you to the places you saved, for EMC. Sixteen coloured chests open your
+  Alchemical Bags, for you and for your hoppers. The Arcane Transmutation Table and Tablet have a crafting grid beside the table.
+- **Commands** for operators, under `/transmuta`, and fourteen settings in Options > Mods.
 
 Default keys: V charge, B mode, R projectile, C extra function. Change them in Options > Controls.
 
 **On a server**, the mod must be installed on the server too: it does nothing where the server does not have it.
+
+## A bug, a problem, an idea?
+
+**[Tell me here](https://github.com/Guedein/transmuta/issues/new/choose)**, in English or in French. Don't hold back: no report is too small, and it doesn't have to be
+perfect. Say what you did and what happened, with a picture or a video if you can. Opinions, good or bad, are welcome too.
+
+You need a free GitHub account. The Issues button of Transmuta, in the game's list of mods, opens the same place.
 
 ## Differences from the original
 
@@ -176,8 +199,41 @@ What was played in the game, and with which version, is in [PORT.md](PORT.md) wi
 - B254: items of other mods get values from their recipes, their machines' recipes, the common `c:` tags and a list of
   basic materials. When a recipe is unclear, or an item would give more EMC than it costs, the item has no value. A
   pack maker can add values with `data/<namespace>/custom_conversions/*.json`, a player with `/transmuta setemc`.
-- Left out: B26 `/transmuta showbag` and ProjectE's other settings, B27 working with JEI, Curios and other mods beyond
-  EMC values.
+- B255, B256, B257, B258, B259, B260: the fuels, matters and stars of Project Expansion. B255: their
+  blocks are as hard as this port's other blocks of fuel. B257: the stars are fireproof. B258: a collector gives out the
+  fuel when the next one costs more EMC than it can hold, where the original keeps it forever. B259: a ring burns the
+  costly fuels last, and the Philosopher's Stone's orb never. B260: their pictures are this port's own in other colours,
+  not Project Expansion's.
+- B261, B262, B263, B264, B265, B266, B267, B268: the collectors, relays and shard of Project Expansion.
+  B261: these collectors replace ProjectE's Energy Collectors MK1 to MK3, which still work where they are placed and are
+  worth as much EMC as the new ones; the first four hold more than the original's. B263: the relays replace ProjectE's
+  Anti-Matter Relays MK1 to MK3 in the same way; they have no slots and burn no items. B262: they work by daylight alone, not by the light of lamps nor in the Nether, and give no comparator signal. B264: a
+  relay's bonus is what its tooltip says, a twentieth of what the original's code adds. B268: their pictures are this
+  port's own.
+- B269, B270, B271, B272, B273, B274, B275, B276, B277, B278, B279, B280, B281, B282:
+  the power flowers, EMC links, Compact Sun and Final Star of Project Expansion. B270: the
+  flower's screen is this port's own, and a relay gives no bonus for a flower's EMC. B272: a link always refuses items
+  that are enchanted, renamed, worn or full. B274: what a link sells by hand appears at the player's feet. B275: a flower or
+  a link placed by nobody goes to the first player who clicks on it. B276: the sun's bonus is always 40. B279: each has
+  one recipe. B281: the open table makes no sound for the EMC of the flowers. B282: the pictures are this port's own.
+- B283, B284, B285, B286, B287, B288, B289, B290, B291, B292, B293, B294, B295, B296:
+  the EMC storages, EMC pipes, ianthium, EMC refinery, Energy Condenser MK3 and transmutation interface of Project
+  Expansion. B283: the last storage holds 9.2 quintillion EMC, not an endless amount. B285: the first storage
+  also keeps the EMC of its star. B286: a pipe only takes EMC from the sides set to extract, nothing is pushed into it. B288,
+  B292, B296: the screens and pictures are this port's own. B290: the refinery fills its store straight from what is beside
+  it. B291: the condenser MK3 works as the MK2 does, larger and five times as fast, with one target and not one for each
+  side. B292: its screen is the MK2's, wider. B293: the interface always refuses items that are enchanted, renamed, worn or full. B294: it was not tried with AE2 or
+  Refined Storage.
+- B297, B298, B299, B300, B301, B302, B303, B304: the endless items, the sharing book, the upgrader, the enchantment, the
+  EMC on screen and the EMC lock of Project Expansion. B299 was not tried with two players. B297: the fuel goes out when its owner has no EMC
+  or is away, until they carry it again. B299: one line says how much was learned, and a book that teaches nothing is kept.
+  B300: a collector keeps its items when it is upgraded. B302: the EMC is shown in one of four corners. B303: a box with a
+  locked item in it is refused too. B304: pictures and texts are this port's own.
+- B305, B306, B307, B308, B309: the coloured chests, the books and the arcane table of Project Expansion. B305: a chest changes its colour with a bag and not with a dye, and holds no water. B306: the comparator
+  follows within ten ticks. B307: the books have a screen of this port's own. B308: one button empties the grid; it has none
+  to turn it or spread the items; the "+" of a recipe viewer such as JEI fills it. B309: pictures and texts are this port's own.
+- Left out: B26 `/transmuta showbag` and ProjectE's other settings, B27 working with Curios and other mods beyond
+  EMC values and JEI's "+" button in the arcane table.
 
 ## Building
 

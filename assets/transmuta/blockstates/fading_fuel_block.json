@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/fading_fuel_block"
+    }
+  }
+}

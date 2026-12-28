@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "transmuta:raw_ianthium_block",
+    "transmuta:ianthium_block"
+  ]
+}

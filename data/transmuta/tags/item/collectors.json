@@ -2,6 +2,22 @@
   "values": [
     "transmuta:collector_mk1",
     "transmuta:collector_mk2",
-    "transmuta:collector_mk3"
+    "transmuta:collector_mk3",
+    "transmuta:basic_collector",
+    "transmuta:dark_collector",
+    "transmuta:red_collector",
+    "transmuta:magenta_collector",
+    "transmuta:pink_collector",
+    "transmuta:purple_collector",
+    "transmuta:violet_collector",
+    "transmuta:blue_collector",
+    "transmuta:cyan_collector",
+    "transmuta:green_collector",
+    "transmuta:lime_collector",
+    "transmuta:yellow_collector",
+    "transmuta:orange_collector",
+    "transmuta:white_collector",
+    "transmuta:fading_collector",
+    "transmuta:final_collector"
   ]
 }

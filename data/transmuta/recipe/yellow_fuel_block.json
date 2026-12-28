@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:yellow_fuel_block"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:gargantuan_star_drei",
+    "transmuta:gargantuan_star_drei",
+    "transmuta:gargantuan_star_drei",
+    "transmuta:gargantuan_star_drei"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gargantuan_star_vier"
+  }
+}

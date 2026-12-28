@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:ianthium_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "transmuta:ianthium_ingot"
+  },
+  "group": "ianthium_ingot"
+}

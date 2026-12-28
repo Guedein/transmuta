@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 /// What a player owns: their EMC and the items they learned.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Knowledge {
-    pub emc: u64,
+    pub emc: u128,
     pub learned: BTreeSet<String>,
     /// The Tome of Knowledge was learned: everything that has EMC is known.
     pub full: bool,
@@ -56,7 +56,7 @@ pub fn stack_value(value: u64, count: u32, damage: u32, max_damage: u32) -> u64 
 
 /// Learning: the item becomes known and the stack's value is added. Returns whether it was new.
 pub fn learn(knowledge: &mut Knowledge, item: &str, gained: u64) -> bool {
-    knowledge.emc = knowledge.emc.saturating_add(gained);
+    knowledge.emc = knowledge.emc.saturating_add(gained.into());
     // Nothing is left to learn after the tome.
     if knowledge.full || (item != TOME && knowledge.learned.len() >= MAX_LEARNED) {
         return false;
@@ -83,18 +83,17 @@ pub fn affordable(knowledge: &Knowledge, value: u64, wanted: u32) -> u32 {
     if value == 0 {
         return 0;
     }
-    (knowledge.emc / value).min(wanted as u64) as u32
+    (knowledge.emc / u128::from(value)).min(wanted.into()) as u32
 }
 
 /// Pays for `count` items worth `value` each; false (and nothing paid) if the player can't.
 pub fn pay(knowledge: &mut Knowledge, value: u64, count: u32) -> bool {
-    match value.checked_mul(count as u64) {
-        Some(cost) if cost <= knowledge.emc => {
-            knowledge.emc -= cost;
-            true
-        }
-        _ => false,
+    let cost = u128::from(value) * u128::from(count);
+    let enough = cost <= knowledge.emc;
+    if enough {
+        knowledge.emc -= cost;
     }
+    enough
 }
 
 /// The order the table lists the learned items in.
@@ -164,8 +163,8 @@ pub fn listed<'a>(
 }
 
 /// A number with a comma every three digits, as ProjectE's tooltip writes it: `1,234,567`.
-pub fn group_digits(value: u64) -> String {
-    let digits = value.to_string();
+pub fn group_digits(value: impl Into<u128>) -> String {
+    let digits = value.into().to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {
@@ -177,19 +176,20 @@ pub fn group_digits(value: u64) -> String {
 }
 
 /// A value too large to read in full: ProjectE's `emc.transmuta.postfix.<n>` key (0 is trillion,
-/// 1 quadrillion, 2 quintillion) and the number to put in it, with two decimals.
-pub fn short_form(value: u64) -> Option<(usize, String)> {
-    const TRILLION: u64 = 1_000_000_000_000;
+/// 1 quadrillion, up to 8, undecillion) and the number to put in it, with two decimals.
+pub fn short_form(value: impl Into<u128>) -> Option<(usize, String)> {
+    let value = value.into();
+    const TRILLION: u128 = 1_000_000_000_000;
     if value < TRILLION {
         return None;
     }
     let mut index = 0;
     let mut unit = TRILLION;
-    while index < 2 && value / unit >= 1000 {
+    while index < 8 && value / unit >= 1000 {
         unit *= 1000;
         index += 1;
     }
-    let hundredths = (value as u128 * 100 / unit as u128) as u64;
+    let hundredths = value / (unit / 100);
     Some((
         index,
         format!("{}.{:02}", hundredths / 100, hundredths % 100),
@@ -311,14 +311,17 @@ mod tests {
 
     #[test]
     fn numbers_are_grouped_and_huge_ones_shortened() {
-        assert_eq!(group_digits(0), "0");
-        assert_eq!(group_digits(999), "999");
-        assert_eq!(group_digits(1000), "1,000");
-        assert_eq!(group_digits(139_264), "139,264");
-        assert_eq!(group_digits(1_234_567), "1,234,567");
-        assert_eq!(short_form(999_999_999_999), None);
-        assert_eq!(short_form(1_500_000_000_000), Some((0, "1.50".into())));
-        assert_eq!(short_form(2_340_000_000_000_000), Some((1, "2.34".into())));
+        assert_eq!(group_digits(0_u64), "0");
+        assert_eq!(group_digits(999_u64), "999");
+        assert_eq!(group_digits(1000_u64), "1,000");
+        assert_eq!(group_digits(139_264_u64), "139,264");
+        assert_eq!(group_digits(1_234_567_u64), "1,234,567");
+        assert_eq!(short_form(999_999_999_999_u64), None);
+        assert_eq!(short_form(1_500_000_000_000_u64), Some((0, "1.50".into())));
+        assert_eq!(
+            short_form(2_340_000_000_000_000_u64),
+            Some((1, "2.34".into()))
+        );
         assert_eq!(short_form(u64::MAX), Some((2, "18.44".into())));
     }
 

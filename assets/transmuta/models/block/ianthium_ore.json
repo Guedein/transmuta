@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "base": "minecraft:block/stone",
+    "spots": "transmuta:block/ianthium_spots",
+    "particle": "minecraft:block/stone"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#base",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#base",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#base",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#base",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#base",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#base",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#spots",
+          "cullface": "north"
+        },
+        "south": {
+          "texture": "#spots",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#spots",
+          "cullface": "east"
+        },
+        "west": {
+          "texture": "#spots",
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#spots",
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#spots",
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

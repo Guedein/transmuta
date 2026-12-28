@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "transmuta:dark_matter",
+    "R": "minecraft:redstone_block",
+    "F": "transmuta:dm_furnace"
+  },
+  "pattern": [
+    "DRD",
+    "RFR",
+    "DRD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:emc_refinery"
+  }
+}

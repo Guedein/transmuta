@@ -1,0 +1,15 @@
+{
+  "template": "minecraft:obsidian",
+  "properties": {
+    "hardness": 1.5,
+    "explosion_resistance": 30.0,
+    "requires_tool": true,
+    "light": 0,
+    "map_color": 21,
+    "sounds": "minecraft:stone"
+  },
+  "components": {
+    "minecraft:rarity": "common"
+  },
+  "item": true
+}

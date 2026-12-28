@@ -42,8 +42,9 @@ pub fn message(held: usize) -> Vec<u8> {
 
 /// The menus opened from the hand: how many slots they have before the player's own, and where
 /// the player's own are drawn.
-const MENUS: [(&str, usize, [f32; 2]); 4] = [
+const MENUS: [(&str, usize, [f32; 2]); 5] = [
     ("transmutation_table", 46, [47.0, 145.0]),
+    ("arcane_transmutation_table", 56, [47.0, 145.0]),
     ("alchemical_bag", 104, [48.0, 168.0]),
     ("gem_of_eternal_density", 9, [8.0, 93.0]),
     ("mercurial_eye", 2, [8.0, 58.0]),
@@ -56,6 +57,11 @@ static HELD: AtomicU8 = AtomicU8::new(u8::MAX);
 
 fn held() -> usize {
     usize::from(HELD.load(Ordering::Relaxed))
+}
+
+/// Whether the open bag, tablet or gem lies in `slot`.
+pub fn is_held(slot: usize) -> bool {
+    held() == slot
 }
 
 fn menu(id: &str) -> Option<(usize, [f32; 2])> {
@@ -153,9 +159,14 @@ pub fn draw(event: &mut ScreenRenderForegroundEvent<'_>) {
     let left = event.screen.rect[0] + x + 18.0 * f32::from(n);
     let top = event.screen.rect[1] + y + DOWN_TO_HOTBAR;
     event.draw.fill([left, top, 16.0, 16.0], 0x9012_141C);
+    padlock(event.draw, [left, top]);
+}
+
+/// A padlock on the slot at `left`, `top`.
+pub fn padlock(draw: &mut dyn DrawContext, [left, top]: [f32; 2]) {
     let (left, top) = (left + PADLOCK_AT[0], top + PADLOCK_AT[1]);
     for ([x, y, w, h], color) in PADLOCK {
-        event.draw.fill([left + x, top + y, w, h], color);
+        draw.fill([left + x, top + y, w, h], color);
     }
 }
 
@@ -186,6 +197,7 @@ mod tests {
     fn the_menus_have_the_slots_their_files_say() {
         let files = [
             include_str!("../data/transmuta/horizon/menu/transmutation_table.json"),
+            include_str!("../data/transmuta/horizon/menu/arcane_transmutation_table.json"),
             include_str!("../data/transmuta/horizon/menu/alchemical_bag.json"),
             include_str!("../data/transmuta/horizon/menu/gem_of_eternal_density.json"),
             include_str!("../data/transmuta/horizon/menu/mercurial_eye.json"),

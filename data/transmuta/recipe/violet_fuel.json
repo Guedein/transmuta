@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:philosophers_stone",
+    "transmuta:purple_fuel",
+    "transmuta:purple_fuel",
+    "transmuta:purple_fuel",
+    "transmuta:purple_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:violet_fuel"
+  }
+}

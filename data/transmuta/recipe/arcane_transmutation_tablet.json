@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "transmuta:transmutation_tablet",
+    "W": "minecraft:crafting_table",
+    "M": "transmuta:magenta_matter",
+    "S": "transmuta:magnum_star_ein",
+    "C": "#c:chests"
+  },
+  "pattern": [
+    "TWT",
+    "MSM",
+    "TCT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:arcane_transmutation_tablet"
+  }
+}

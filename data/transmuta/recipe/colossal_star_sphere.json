@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:colossal_star_vier",
+    "transmuta:colossal_star_vier",
+    "transmuta:colossal_star_vier",
+    "transmuta:colossal_star_vier"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:colossal_star_sphere"
+  }
+}

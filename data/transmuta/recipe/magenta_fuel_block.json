@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magenta_fuel_block"
+  }
+}

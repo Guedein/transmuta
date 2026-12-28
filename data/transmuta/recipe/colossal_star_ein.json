@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:magnum_star_omega",
+    "transmuta:magnum_star_omega",
+    "transmuta:magnum_star_omega",
+    "transmuta:magnum_star_omega"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:colossal_star_ein"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:magenta_collector",
+    "transmuta:pink_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:pink_collector"
+  }
+}

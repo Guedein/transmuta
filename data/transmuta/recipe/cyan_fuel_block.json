@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:cyan_fuel_block"
+  }
+}

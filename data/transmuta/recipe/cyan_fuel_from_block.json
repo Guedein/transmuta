@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:cyan_fuel_block"
+  ],
+  "result": {
+    "count": 9,
+    "id": "transmuta:cyan_fuel"
+  }
+}

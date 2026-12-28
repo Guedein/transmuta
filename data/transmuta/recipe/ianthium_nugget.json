@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#c:ingots/ianthium"
+  ],
+  "result": {
+    "count": 9,
+    "id": "transmuta:ianthium_nugget"
+  }
+}

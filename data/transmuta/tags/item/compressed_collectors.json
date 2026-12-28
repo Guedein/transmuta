@@ -1,0 +1,20 @@
+{
+  "values": [
+    "transmuta:basic_compressed_collector",
+    "transmuta:dark_compressed_collector",
+    "transmuta:red_compressed_collector",
+    "transmuta:magenta_compressed_collector",
+    "transmuta:pink_compressed_collector",
+    "transmuta:purple_compressed_collector",
+    "transmuta:violet_compressed_collector",
+    "transmuta:blue_compressed_collector",
+    "transmuta:cyan_compressed_collector",
+    "transmuta:green_compressed_collector",
+    "transmuta:lime_compressed_collector",
+    "transmuta:yellow_compressed_collector",
+    "transmuta:orange_compressed_collector",
+    "transmuta:white_compressed_collector",
+    "transmuta:fading_compressed_collector",
+    "transmuta:final_compressed_collector"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#c:ingots/ianthium",
+    "M": "transmuta:dark_matter",
+    "P": "transmuta:emc_pipe"
+  },
+  "pattern": [
+    "AMA",
+    "MPM",
+    "AMA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:basic_pipe_upgrade"
+  }
+}

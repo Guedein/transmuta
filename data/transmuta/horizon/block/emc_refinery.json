@@ -1,0 +1,20 @@
+{
+  "template": "minecraft:furnace",
+  "properties": {
+    "hardness": 10.0,
+    "explosion_resistance": 30.0,
+    "requires_tool": true,
+    "map_color": 15,
+    "sounds": "minecraft:stone"
+  },
+  "state_light": {
+    "properties": [
+      "lit"
+    ],
+    "values": {
+      "true": 13
+    },
+    "default": 0
+  },
+  "item": true
+}

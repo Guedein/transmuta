@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": "#c:ingots/ianthium",
+    "G": "minecraft:glass",
+    "K": "transmuta:klein_star_ein"
+  },
+  "pattern": [
+    "AGA",
+    "GKG",
+    "AGA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:basic_emc_storage"
+  }
+}

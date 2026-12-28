@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:yellow_matter_block"
+  ],
+  "result": {
+    "count": 4,
+    "id": "transmuta:yellow_matter"
+  }
+}

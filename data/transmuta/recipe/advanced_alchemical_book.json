@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": "transmuta:magnum_star_omega",
+    "E": "transmuta:magnum_star_ein",
+    "B": "transmuta:basic_alchemical_book"
+  },
+  "pattern": [
+    "EOE",
+    "OBO",
+    "EOE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:advanced_alchemical_book"
+  }
+}

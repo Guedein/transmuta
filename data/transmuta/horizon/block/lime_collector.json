@@ -1,0 +1,15 @@
+{
+  "template": "minecraft:barrel",
+  "properties": {
+    "hardness": 2000000.0,
+    "explosion_resistance": 6000000.0,
+    "requires_tool": true,
+    "light": 10,
+    "map_color": 19,
+    "sounds": "minecraft:glass"
+  },
+  "components": {
+    "minecraft:rarity": "rare"
+  },
+  "item": true
+}

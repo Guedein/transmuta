@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "transmuta:alchemical_collection",
+      "required": false
+    }
+  ]
+}

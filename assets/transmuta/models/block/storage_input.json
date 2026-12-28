@@ -1,0 +1,26 @@
+{
+  "textures": {
+    "mark": "transmuta:block/storage_input",
+    "particle": "transmuta:block/storage_input"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        -0.02
+      ],
+      "to": [
+        16,
+        16,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mark",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

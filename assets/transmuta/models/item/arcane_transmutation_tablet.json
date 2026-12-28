@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "transmuta:item/arcane_transmutation_tablet"
+  }
+}

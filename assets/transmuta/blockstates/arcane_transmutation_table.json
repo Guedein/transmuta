@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/arcane_transmutation_table"
+    }
+  }
+}

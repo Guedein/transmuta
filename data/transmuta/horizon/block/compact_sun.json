@@ -1,0 +1,16 @@
+{
+  "template": "minecraft:stone",
+  "properties": {
+    "hardness": 2000000.0,
+    "explosion_resistance": 6000000.0,
+    "requires_tool": true,
+    "light": 15,
+    "map_color": 18,
+    "sounds": "minecraft:stone",
+    "push_reaction": "IMMOVEABLE"
+  },
+  "components": {
+    "minecraft:rarity": "epic"
+  },
+  "item": true
+}

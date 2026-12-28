@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "transmuta:low_covalence_dust",
+    "M": "transmuta:medium_covalence_dust",
+    "H": "transmuta:high_covalence_dust",
+    "T": "transmuta:lime_matter",
+    "C": "transmuta:green_emc_link"
+  },
+  "pattern": [
+    "LMH",
+    "TCT",
+    "HML"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:lime_emc_link"
+  }
+}

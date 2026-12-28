@@ -6,6 +6,13 @@ Original licence: MIT, reproduced unchanged in LICENSE
 
 ProjectE is itself a remake of Equivalent Exchange 2 by x3n0ph0b3, where these ideas come from.
 
+Since 1.2.0 it also has the fuels, the matters, the stars, the collectors, the relays, the power
+flowers, the EMC links, the EMC pipes and storages, ianthium, the refinery, the condenser MK3 and the interface that Project Expansion 2.0.3 adds to ProjectE.
+
+Original author: Donovan_DMC (Copyright (c) 2025 Donovan_DMC)
+Original project: https://github.com/DonovanDMC/ProjectExpansion
+Original licence: MIT, reproduced unchanged at the end of this file
+
 What comes from ProjectE, under its licence:
 - its behaviour: the rules in src/ were written in Rust from ProjectE's Java code, which was read for it;
 - its data: data/transmuta/custom_conversions/defaults.json and metals.json, the files of
@@ -13,8 +20,38 @@ What comes from ProjectE, under its licence:
   namespace renamed to transmuta and changes where Horizon needs them;
 - the English texts of its items, blocks, messages and settings in assets/transmuta/lang/en_us.json.
 
-No textures, sounds or music of ProjectE or of Equivalent Exchange 2 are included. The pictures were made for
-this mod, most of them with an image AI and then reworked; the sounds played are the game's own.
+What comes from Project Expansion, under its licence:
+- its behaviour: what its fuels, matters, stars, collectors and relays do, written in Rust from its Java code, which was read for it;
+- its data: the recipes, their advancements, the tags and the loot tables of these items and blocks, written again
+  with the namespace transmuta;
+- the English names of these items and blocks, and the texts of their tooltips.
+
+No textures, sounds or music of ProjectE, of Project Expansion or of Equivalent Exchange 2 are included. The pictures
+were made for this mod, most of them with an image AI and then reworked; the sounds played are the game's own.
 
 The original authors did not make this mod, do not endorse it and do not support it. Report its problems where you got
-it from, never to ProjectE.
+it from, never to ProjectE or to Project Expansion.
+
+---- Licence of Project Expansion ----
+
+The MIT License (MIT)
+
+Copyright (c) 2025 Donovan_DMC
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

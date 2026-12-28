@@ -266,14 +266,17 @@ pub fn struck(host: &dyn Host, player: PlayerRef, pos: [i32; 3]) {
     }
 }
 
-/// A click on a pedestal, as the player's own game sees it before the server answers: the pedestal
+/// A click on a pedestal or a link, as the player's own game sees it before the server answers: it
 /// takes it, and the block in hand is not placed.
 pub fn foreseen(host: &dyn ClientHost, event: &UseItemOnBlockEvent<'_>) -> bool {
     event.phase == UsePhase::Block
         && host
             .local_player()
             .and_then(|player| player.level(host))
-            .is_some_and(|level| is_pedestal(host, level, event.click.pos))
+            .is_some_and(|level| {
+                is_pedestal(host, level, event.click.pos)
+                    || super::link::is_link(host, level, event.click.pos)
+            })
 }
 
 /// The item leaves the pedestal; false when there was none.

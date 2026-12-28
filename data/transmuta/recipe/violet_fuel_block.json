@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:violet_fuel_block"
+  }
+}

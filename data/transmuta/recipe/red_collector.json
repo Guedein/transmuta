@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:dark_collector",
+    "transmuta:red_matter"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:red_collector"
+  }
+}

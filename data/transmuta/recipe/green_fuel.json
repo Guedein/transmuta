@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:philosophers_stone",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:green_fuel"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "transmuta:gargantuan_star_sphere",
+    "transmuta:gargantuan_star_sphere",
+    "transmuta:gargantuan_star_sphere",
+    "transmuta:gargantuan_star_sphere"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:gargantuan_star_omega"
+  }
+}

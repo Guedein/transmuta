@@ -173,16 +173,16 @@ fn player_of(command: &CommandInvocation) -> Option<PlayerRef> {
 #[derive(Debug, PartialEq, Eq)]
 enum Change {
     /// By how much, for the words, and what is left.
-    Added(u64, u64),
-    Removed(u64, u64),
-    Set(u64),
-    Enough(u64),
-    Short(u64),
-    Negative(u64),
+    Added(u128, u128),
+    Removed(u128, u128),
+    Set(u128),
+    Enough(u128),
+    Short(u128),
+    Negative(u128),
     Invalid,
 }
 
-fn change(what: &str, value: &str, now: u64) -> Change {
+fn change(what: &str, value: &str, now: u128) -> Change {
     let (less, digits) = match value.strip_prefix('-') {
         Some(digits) => (true, digits),
         None => (false, value.strip_prefix('+').unwrap_or(value)),
@@ -191,14 +191,13 @@ fn change(what: &str, value: &str, now: u64) -> Change {
     if !digits.bytes().all(|b| b.is_ascii_digit()) {
         return Change::Invalid;
     }
-    // What is saved holds no more than this.
-    let Some(value) = digits.parse().ok().filter(|v| i64::try_from(*v).is_ok()) else {
+    let Ok(value) = digits.parse::<u128>() else {
         return Change::Invalid;
     };
     let less = less && value > 0;
     match what {
         "add" | "remove" if (what == "add") != less => {
-            let new = now.saturating_add(value).min(i64::MAX.unsigned_abs());
+            let new = now.saturating_add(value);
             Change::Added(value, new)
         }
         "add" | "remove" => match now.checked_sub(value) {
@@ -219,7 +218,7 @@ fn emc(host: &mut dyn ServerHost, command: &CommandInvocation, what: &str) -> An
     let who = name(&*host, player);
     let mut known =
         super::knowledge_of(host, player.uuid()).map_err(|why| unreadable(&*host, player, why))?;
-    let amount = |value| plain("gray", emc_text(value));
+    let amount = |value: u128| plain("gray", emc_text(value));
     if what == "get" {
         return Ok(vec![words("emc.get.success", vec![who, amount(known.emc)])]);
     }
@@ -401,10 +400,10 @@ mod tests {
         assert_eq!(change("set", "-1", 10), Change::Invalid);
         assert_eq!(change("test", "10", 10), Change::Enough(10));
         assert_eq!(change("test", "11", 10), Change::Short(11));
-        for bad in ["", "-", "x", "1.5", "--5", "+-5", "99999999999999999999"] {
+        for bad in ["", "-", "x", "1.5", "--5", "+-5", &"9".repeat(40)] {
             assert_eq!(change("add", bad, 10), Change::Invalid, "{bad}");
         }
-        let most = i64::MAX.unsigned_abs();
+        let most = u128::MAX;
         assert_eq!(change("add", "9", most), Change::Added(9, most));
     }
 

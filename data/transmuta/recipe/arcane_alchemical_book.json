@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "transmuta:final_star_shard",
+    "F": "transmuta:final_star",
+    "B": "transmuta:master_alchemical_book"
+  },
+  "pattern": [
+    "SFS",
+    "FBF",
+    "SFS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:arcane_alchemical_book"
+  }
+}

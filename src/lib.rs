@@ -7,25 +7,36 @@
 mod arcana;
 mod armor;
 mod bags;
+mod bench;
+mod books;
 mod clicks;
+mod collection;
 pub mod collector;
 mod commands;
 pub mod condenser;
 pub mod conversions;
 mod covalence;
 pub mod density;
+mod display;
+mod endless;
+mod expansion;
 mod eye;
 mod facts;
 #[cfg(test)]
 mod fake;
 mod flow;
+mod flower;
 mod furnace;
 mod gale;
 mod gem;
 mod gem_armor;
+mod grid;
 mod held;
+mod interface;
 mod klein;
 mod lids;
+mod link;
+mod lock;
 #[cfg(test)]
 mod machine_tests;
 mod machines;
@@ -34,19 +45,25 @@ mod nature;
 mod nova;
 mod outline;
 mod pedestal;
+mod pipe;
 mod powers;
 mod pull;
 mod randomizer;
+mod refinery;
 mod repair;
 mod rings;
 pub mod rules;
 mod settings;
+mod sharing;
 mod stones;
+mod storage;
 mod table;
 pub mod time;
 pub mod tools;
 mod torch;
 mod trail;
+mod upgrader;
+mod vault;
 mod watch;
 pub mod world;
 
@@ -57,7 +74,7 @@ use mod_api::*;
 use rules::Knowledge;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex, OnceLock, RwLock};
+use std::sync::{Arc, LazyLock, Mutex, OnceLock, PoisonError, RwLock};
 
 /// The mod's namespace, which is also ProjectE's: its data files and lang keys use it.
 const NS: &str = "transmuta";
@@ -371,6 +388,7 @@ fn receive_key(key: StoneKey, context: &mut dyn IPayloadContext) -> Result<(), S
             || ring(host, Hand::Main)
             || sword_area_attack(host, player)
             || !holds_stone(&*host, player) && ring(host, Hand::Off)
+            || collection::toggle(host, player)
     } else {
         tool_key(host, player, key.key)
             || key.key == KEY_MODE
@@ -440,10 +458,70 @@ struct StoneState {
 
 /// The alchemical chest's slots, as ProjectE's (8 rows of 13).
 const CHEST_SLOTS: usize = 104;
-/// The condenser's storage, as ProjectE's (7 rows of 13); its target is not a slot.
-const CONDENSER_SLOTS: usize = 91;
-/// The MK2's storage: as many slots for what goes in as for the copies.
-const CONDENSER_HALF: usize = 42;
+/// An Energy Condenser and its screen.
+struct CondenserKind {
+    name: &'static str,
+    /// The slots things go in, and as many for the copies if `split`: else they share them.
+    slots: usize,
+    columns: usize,
+    split: bool,
+    /// The stacks it may turn into EMC in a tick; the MK1 counts items.
+    stacks: u32,
+    width: f32,
+    /// Its bar: the frame, then from top to bottom.
+    colors: collector::Colors,
+}
+
+/// ProjectE's two, and Project Expansion's MK3, which here is a larger and faster MK2.
+static CONDENSERS: [CondenserKind; 3] = [
+    CondenserKind {
+        name: "condenser_mk1",
+        slots: 91,
+        columns: 13,
+        split: false,
+        stacks: 1,
+        width: SCREEN_SIZE,
+        colors: [0xFF00_D6F0, 0xFF30_E8FF, 0xFF18_C070],
+    },
+    CondenserKind {
+        name: "condenser_mk2",
+        slots: 42,
+        columns: 6,
+        split: true,
+        stacks: 1,
+        width: SCREEN_SIZE,
+        colors: [0xFFFF_6000, 0xFFFF_A020, 0xFFE0_2A10],
+    },
+    CondenserKind {
+        name: "condenser_mk3",
+        slots: 70,
+        columns: 10,
+        split: true,
+        stacks: 5,
+        width: 400.0,
+        colors: [0xFFD0_50F0, 0xFFFF_90FF, 0xFFA0_20C0],
+    },
+];
+
+impl CondenserKind {
+    fn all_slots(&self) -> usize {
+        self.slots * if self.split { 2 } else { 1 }
+    }
+
+    /// Where its slots are on its screen: a column stays empty between what goes in and what
+    /// comes out.
+    fn places(&self) -> Vec<Option<[f32; 2]>> {
+        (0..self.all_slots())
+            .map(|i| {
+                let (half, i) = (i / self.slots, i % self.slots);
+                let column = half * (self.columns + 1) + i % self.columns;
+                let row = i / self.columns;
+                slot(12.0 + column as f32 * 18.0, 32.0 + row as f32 * 18.0)
+            })
+            .collect()
+    }
+}
+
 /// The condenser's menu data: the target (its place among the items with EMC, plus one) and its
 /// EMC in four 15-bit parts, as data slots are 16-bit on the wire.
 const CONDENSER_DATA: usize = 5;
@@ -908,6 +986,7 @@ fn recompute(host: &dyn ServerHost) -> Arc<BTreeMap<String, u64>> {
     }
 
     furnace::learn(host);
+    refinery::learn(host);
     let items: BTreeSet<String> = host.item_ids().iter().map(|id| id.to_string()).collect();
     let mut seen = tags.clone();
     let mut recipes = Vec::new();
@@ -1071,7 +1150,7 @@ fn encode_knowledge(knowledge: &Knowledge) -> Result<Compound, AttachmentError> 
         .iter()
         .map(|id| Tag::String(id.as_str().into()))
         .collect();
-    Ok([
+    let mut data: Compound = [
         (
             "emc".into(),
             Tag::Long(i64::try_from(knowledge.emc).unwrap_or(i64::MAX)),
@@ -1079,15 +1158,26 @@ fn encode_knowledge(knowledge: &Knowledge) -> Result<Compound, AttachmentError> 
         ("learned".into(), Tag::List(learned)),
         ("full".into(), Tag::Byte(i8::from(knowledge.full))),
     ]
-    .into())
+    .into();
+    // What a number of the save has no room for, which a version before 1.1.2 leaves out.
+    if i64::try_from(knowledge.emc).is_err() {
+        let all = Tag::String(knowledge.emc.to_string().as_str().into());
+        data.insert("emc_all".into(), all);
+    }
+    Ok(data)
 }
 
 fn decode_knowledge(data: &Compound) -> Result<Knowledge, AttachmentError> {
     let emc = match data.get(&"emc".into()) {
-        Some(Tag::Long(n)) => u64::try_from(*n).unwrap_or(0),
+        Some(Tag::Long(n)) => u128::try_from(*n).unwrap_or(0),
         None => 0,
         _ => return Err(AttachmentError::Decode),
     };
+    let all = match data.get(&"emc_all".into()) {
+        Some(Tag::String(digits)) => digits.to_string().ok().and_then(|d| d.parse().ok()),
+        _ => None,
+    };
+    let emc = all.unwrap_or(emc);
     let mut learned = std::collections::BTreeSet::new();
     if let Some(Tag::List(list)) = data.get(&"learned".into()) {
         for tag in list.iter().take(rules::MAX_LEARNED) {
@@ -1252,7 +1342,8 @@ fn plain(color: &str, text: Text) -> Text {
     text.with_style(style)
 }
 
-fn emc_text(value: u64) -> Text {
+fn emc_text(value: impl Into<u128>) -> Text {
+    let value = value.into();
     match rules::short_form(value) {
         Some((index, number)) => Text::translate(
             format!("emc.{NS}.postfix.{index}"),
@@ -1338,9 +1429,13 @@ fn worth(
     stack: &ItemStack,
     deeper: u32,
 ) -> Option<u64> {
+    if lock::is_locked(stack) {
+        return None;
+    }
     let (value, wears) = known(stack.item())?;
     let mut all = rules::stack_value(value, 1, stack.damage(), wears)
-        .saturating_add(klein::held(stack).unwrap_or(0));
+        .saturating_add(klein::held(stack).unwrap_or(0))
+        .saturating_add(storage::held(stack).unwrap_or(0));
     for inside in stacks_inside(host, stack)? {
         let one = worth(host, known, &inside, deeper.checked_sub(1)?)?;
         all = all.saturating_add(one.saturating_mul(u64::from(inside.count())));
@@ -1379,7 +1474,7 @@ fn read_emc(nbt: &Compound) -> u64 {
 
 fn read_target(nbt: &Compound) -> Option<String> {
     match nbt.get(&"target".into()) {
-        Some(Tag::String(id)) => id.to_string().ok(),
+        Some(Tag::String(id)) => id.to_string().ok().filter(|id| !id.is_empty()),
         _ => None,
     }
 }
@@ -1388,17 +1483,27 @@ fn read_target(nbt: &Compound) -> Option<String> {
 fn condenser_data(target_index: Option<usize>, emc: u64) -> Vec<i32> {
     let mut data = Vec::with_capacity(CONDENSER_DATA);
     data.push(target_index.map_or(0, |i| i32::try_from(i + 1).unwrap_or(0)));
-    for part in 0..4 {
-        data.push(((emc >> (15 * part)) & 0x7FFF) as i32);
-    }
+    push_parts(&mut data, emc);
     data
 }
 
-fn data_emc(data: &[i32]) -> u64 {
-    (0..4).fold(0, |emc, part| {
-        let bits = u64::from(data.get(1 + part).copied().unwrap_or(0) as u16 & 0x7FFF);
-        emc | (bits << (15 * part))
+/// Adds an amount to a menu's data. The screen has room for 60 bits; the machine itself keeps it
+/// all.
+fn push_parts(data: &mut Vec<i32>, amount: u64) {
+    let amount = amount.min((1 << 60) - 1);
+    data.extend((0..4).map(|part| ((amount >> (15 * part)) & 0x7FFF) as i32));
+}
+
+/// The amount whose parts start at `first`.
+fn read_parts(data: &[i32], first: usize) -> u64 {
+    (0..4).fold(0, |amount, part| {
+        let bits = u64::from(data.get(first + part).copied().unwrap_or(0) as u16 & 0x7FFF);
+        amount | (bits << (15 * part))
     })
+}
+
+fn data_emc(data: &[i32]) -> u64 {
+    read_parts(data, 1)
 }
 
 /// The items with an EMC value in id order: the condenser names its target by its place here.
@@ -1504,10 +1609,8 @@ impl BlockEntityPart for AlchemicalChest {
 /// copy of the target once it holds the target's value.
 ///
 /// The MK2 has 42 slots to put items in and 42 for the copies: each tick it makes all the copies
-/// its EMC pays, then turns a whole stack into EMC.
-struct Condenser {
-    second: bool,
-}
+/// its EMC pays, then turns a whole stack into EMC. The MK3 has 70 of each, and does so five times.
+struct Condenser(&'static CondenserKind);
 
 #[mod_api::horizon_part]
 impl BlockPart for Condenser {
@@ -1543,12 +1646,12 @@ impl Condenser {
             .collect();
         let given = flow::of(place, flow::Machine::take);
         let mut stored = read_emc(&event.entity.nbt).saturating_add(given);
-        let did = if self.second {
+        let did = if self.0.split {
             let pattern = pattern.map(|stack| {
                 let max = facts::of(host, stack.item()).stacks;
                 (stack, max)
             });
-            Self::by_stacks(event, target, pattern, &slots, &mut stored)
+            Self::by_stacks(self.0.slots, event, target, pattern, &slots, &mut stored)
         } else {
             Self::by_items(event, target, pattern, &slots, &mut stored)
         };
@@ -1595,15 +1698,16 @@ impl Condenser {
         Did::Changed
     }
 
-    /// One tick of the MK2 (`CondenserMK2BlockEntity.condense`).
+    /// One tick of the MK2 (`CondenserMK2BlockEntity.condense`), whose copies start at `half`.
     fn by_stacks(
+        half: usize,
         event: &mut BlockEntityTickEvent<'_>,
         target: Target,
         pattern: Option<(ItemStack, u32)>,
         slots: &[Option<condenser::Slot>],
         stored: &mut u64,
     ) -> Did {
-        let (inputs, outputs) = slots.split_at(CONDENSER_HALF.min(slots.len()));
+        let (inputs, outputs) = slots.split_at(half.min(slots.len()));
         let most = pattern.as_ref().map_or(0, |(_, max)| *max);
         let room_in = |slot: &Option<condenser::Slot>| match slot {
             None => most,
@@ -1631,7 +1735,7 @@ impl Condenser {
                 if seen.is_some() != full || count == 0 {
                     continue;
                 }
-                let slot = &mut fields.items[CONDENSER_HALF + i];
+                let slot = &mut fields.items[half + i];
                 match (slot.as_mut(), &pattern) {
                     (Some(stack), _) => {
                         let _ = stack.grow(count);
@@ -1663,7 +1767,14 @@ impl BlockEntityPart for Condenser {
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let lid = lids::tick(event);
         hurried(host, event, |host, event, place| {
-            self.work(&*host, event, place)
+            let mut did = Did::Nothing;
+            for _ in 0..self.0.stacks {
+                match self.work(&*host, event, place) {
+                    Did::Nothing => break,
+                    more => did = more,
+                }
+            }
+            did
         });
         if lid {
             *event.reply = BlockEntityTickReply::Changed;
@@ -1687,12 +1798,7 @@ impl BlockEntityPart for Condenser {
     }
 
     fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>) {
-        let name = if self.second {
-            "condenser_mk2"
-        } else {
-            "condenser_mk1"
-        };
-        lids::submit(host, event, name);
+        lids::submit(host, event, self.0.name);
     }
 
     /// The target box: what the player carries becomes the target (they keep it); an empty hand
@@ -1702,28 +1808,12 @@ impl BlockEntityPart for Condenser {
     }
 
     fn screen(&self, _host: &dyn Host, _event: &mut ScreenEvent<'_>) -> Option<Screen> {
-        // The picture's slots: the MK2's middle column stays empty, between what goes in and
-        // what comes out.
-        let place = |i: usize, columns: usize, left: f32| {
-            let (column, row) = (i % columns, i / columns);
-            slot(left + column as f32 * 18.0, 32.0 + row as f32 * 18.0)
-        };
-        let slots = if self.second {
-            (0..CONDENSER_HALF)
-                .map(|i| place(i, 6, 12.0))
-                .chain((0..CONDENSER_HALF).map(|i| place(i, 6, 138.0)))
-                .collect()
-        } else {
-            (0..CONDENSER_SLOTS)
-                .map(|i| place(i, COLUMNS, 12.0))
-                .collect()
-        };
         Some(Screen {
-            width: SCREEN_SIZE,
+            width: self.0.width,
             height: SCREEN_SIZE,
-            slots,
+            slots: self.0.places(),
             inventory_y: 168.0,
-            inventory_x: 48.0,
+            inventory_x: self.0.width / 2.0 - 80.0,
             own_labels: true,
             own_background: true,
             ..Default::default()
@@ -1741,17 +1831,11 @@ impl BlockEntityPart for Condenser {
     fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>) {
         let origin = event.origin;
         let draw = &mut *event.draw;
-        let size = SCREEN_SIZE;
-        let (picture, frame, top, bottom) = if self.second {
-            ("condenser_mk2", 0xFFFF_6000, 0xFFFF_A020, 0xFFE0_2A10)
-        } else {
-            ("condenser_mk1", 0xFF00_D6F0, 0xFF30_E8FF, 0xFF18_C070)
-        };
-        draw_picture(draw, picture, origin, [size, size]);
+        draw_picture(draw, self.0.name, origin, [self.0.width, SCREEN_SIZE]);
         let target = draw_ghost_item(host, draw, origin, TARGET_BOX, event.data);
         let value = target.and_then(|id| client_value(&id)).unwrap_or(0);
         let emc = data_emc(event.data);
-        draw_bar(draw, origin, BAR, emc, value, [frame, top, bottom]);
+        draw_bar(draw, origin, BAR, emc, value, self.0.colors);
         let [bx, by, bw, _] = BAR;
         draw.text(
             &rules::group_digits(emc),
@@ -1764,23 +1848,17 @@ impl BlockEntityPart for Condenser {
 
 static SERVER_TICKS: AtomicU32 = AtomicU32::new(0);
 
-/// The menu of both condensers: only what has EMC goes in, and nothing where the MK2's copies
-/// come out.
-struct CondenserMenu {
-    second: bool,
-}
+/// The menu of the condensers: only what has EMC goes in, and nothing where the MK2's and MK3's
+/// copies come out.
+struct CondenserMenu(&'static CondenserKind);
 
 #[mod_api::horizon_part]
 impl MenuPart for CondenserMenu {
     fn menu_slot_rules(&self, host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>) {
-        let slots = if self.second {
-            2 * CONDENSER_HALF
-        } else {
-            CONDENSER_SLOTS
-        };
+        let kind = self.0;
         if event.container == MenuContainer::Main
-            && event.slot < slots
-            && (self.second && event.slot >= CONDENSER_HALF
+            && event.slot < kind.all_slots()
+            && (kind.split && event.slot >= kind.slots
                 || one_value(host, &client_value, event.stack).is_none())
         {
             event.may_place = false;
@@ -1865,8 +1943,9 @@ fn long(value: u64) -> Tag {
     Tag::Long(i64::try_from(value).unwrap_or(i64::MAX))
 }
 
-/// The fuels a collector upgrades (ProjectE's `collector_fuel` tag); those without EMC are left out.
-const FUELS: [&str; 15] = [
+/// The fuels a collector upgrades (ProjectE's `collector_fuel` tag, and Project Expansion's fuels
+/// in it); those without EMC are left out.
+const FUELS: [&str; 39] = [
     "minecraft:charcoal",
     "minecraft:redstone",
     "minecraft:redstone_block",
@@ -1882,6 +1961,30 @@ const FUELS: [&str; 15] = [
     "transmuta:mobius_fuel_block",
     "transmuta:aeternalis_fuel",
     "transmuta:aeternalis_fuel_block",
+    "transmuta:magenta_fuel",
+    "transmuta:magenta_fuel_block",
+    "transmuta:pink_fuel",
+    "transmuta:pink_fuel_block",
+    "transmuta:purple_fuel",
+    "transmuta:purple_fuel_block",
+    "transmuta:violet_fuel",
+    "transmuta:violet_fuel_block",
+    "transmuta:blue_fuel",
+    "transmuta:blue_fuel_block",
+    "transmuta:cyan_fuel",
+    "transmuta:cyan_fuel_block",
+    "transmuta:green_fuel",
+    "transmuta:green_fuel_block",
+    "transmuta:lime_fuel",
+    "transmuta:lime_fuel_block",
+    "transmuta:yellow_fuel",
+    "transmuta:yellow_fuel_block",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel_block",
+    "transmuta:white_fuel",
+    "transmuta:white_fuel_block",
+    "transmuta:fading_fuel",
+    "transmuta:fading_fuel_block",
 ];
 
 const LOCK_BOX: [f32; 4] = [153.0, 34.0, 18.0, 18.0];
@@ -1960,15 +2063,19 @@ impl Collector {
         let (upgrade, output) = (tier.inputs, tier.inputs + 1);
         let entity = &*event.entity;
         let before = read_emc(&entity.nbt);
-        let (given, light, mut parts) = flow::of(place, |me| (me.take(), me.light, me.parts));
+        let (given, light, mut parts, sun) =
+            flow::of(place, |me| (me.take(), me.light, me.parts, me.sun));
+        // Under a compact sun it makes, holds and gives more.
+        let more = if sun { flower::SUN_BONUS } else { 1 };
+        let (rate, max) = (tier.rate * more, tier.max * more);
         // Full, it makes nothing.
-        let shines = light > 0 && before < tier.max;
+        let shines = light > 0 && before < max;
         let made = if shines {
-            collector::generate(light, tier.rate, &mut parts)
+            collector::generate(light, rate, &mut parts)
         } else {
             0
         };
-        let mut emc = (before + made + given).min(tier.max);
+        let mut emc = (before + made + given).min(max.max(before));
         let fuels = facts::fuels(host);
         let lock =
             read_target(&entity.nbt).map_or_else(Target::default, |id| facts::target(host, &id));
@@ -1997,13 +2104,13 @@ impl Collector {
             && let Some(inside) = klein::held(star)
         {
             charging = klein::capacity(star.item()).is_some_and(|max| inside < max);
-            if let Some((star, added)) = klein::charge(star, emc.min(tier.rate)) {
+            if let Some((star, added)) = klein::charge(star, emc.min(rate)) {
                 emc -= added;
                 held = Some(star);
             }
         } else if let Some(item) = held.as_ref().map(ItemStack::item) {
             let next = (lock.item != Some(item))
-                .then(|| collector::next_fuel(&fuels, item))
+                .then(|| collector::next_fuel(&fuels, item, max))
                 .flatten();
             if let Some((next, step)) = next {
                 cost = step;
@@ -2029,19 +2136,16 @@ impl Collector {
             }
         }
         if cost == 0 && !charging {
-            flow::give(place, &mut emc, tier.rate, true);
+            flow::give(place, &mut emc, rate, true);
         }
         flow::of(place, |me| {
             me.parts = parts;
             // It takes EMC only while it has a use for it.
-            me.holds(emc, if cost > 0 || charging { tier.max } else { 0 });
+            me.holds(emc, if cost > 0 || charging { max } else { 0 });
         });
         let mut data = condenser_data(lock.index, emc);
-        data.extend([
-            light,
-            (cost & 0x7FFF) as i32,
-            ((cost >> 15) & 0x7FFF) as i32,
-        ]);
+        data.push(light);
+        push_parts(&mut data, cost);
         let moved =
             from.is_some() || held != entity.items[upgrade] || ready != entity.items[output];
         if !moved && emc == before && data == entity.data {
@@ -2086,7 +2190,14 @@ impl BlockEntityPart for Collector {
             .brightness(&*host, LightLayer::Sky, above)
             .unwrap_or(0);
         let darken = level.get_sky_darken(&*host).unwrap_or(0);
-        flow::of(place, |me| me.light = collector::daylight(sky, darken));
+        // A sun right over it shines night and day.
+        let sun = flower::is_sun(&*host, level, above);
+        let light = if sun {
+            15
+        } else {
+            collector::daylight(sky, darken)
+        };
+        flow::of(place, |me| (me.light, me.sun) = (light, sun));
     }
 
     fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
@@ -2135,7 +2246,7 @@ impl BlockEntityPart for Collector {
         let origin @ [ox, oy] = [left + dx, top + dy];
         let draw = &mut *event.draw;
         let size = [184.0 + self.wider(), 176.0];
-        draw_picture(draw, self.0.name, event.origin, size);
+        draw_picture(draw, self.0.picture, event.origin, size);
         draw_ghost_item(host, draw, origin, LOCK_BOX, event.data);
         let emc = data_emc(event.data);
         draw_bar(draw, origin, COLLECTOR_BAR, emc, self.0.max, self.0.colors);
@@ -2145,9 +2256,7 @@ impl BlockEntityPart for Collector {
             0xFFFF_F0D0,
             false,
         );
-        let cost = event.data.get(6..8).map_or(0, |c| {
-            u64::from(c[0] as u16 & 0x7FFF) | (u64::from(c[1] as u16 & 0x7FFF) << 15)
-        });
+        let cost = read_parts(event.data, 6);
         draw_bar(draw, origin, UPGRADE_BAR, emc, cost, self.0.colors);
         // The sun: brighter with the light the collector sees.
         let light = event.data.get(5).copied().unwrap_or(0).clamp(0, 15) as u32;
@@ -2341,7 +2450,9 @@ fn register_machine(
 }
 
 /// The transmutation table block: using it opens the table.
-struct TableBlock;
+struct TableBlock {
+    arcane: bool,
+}
 
 #[mod_api::horizon_part]
 impl BlockPart for TableBlock {
@@ -2351,13 +2462,15 @@ impl BlockPart for TableBlock {
         event: &mut UseWithoutItemEvent<'_>,
     ) -> Option<InteractionResult> {
         ensure_restored(host, event.click.player, "table opened");
-        table::open(host, event.click.player, None);
+        table::open(host, event.click.player, None, self.arcane);
         Some(InteractionResult::SuccessServer)
     }
 }
 
 /// The Transmutation Tablet: the table, opened from the hand.
-struct Tablet;
+struct Tablet {
+    arcane: bool,
+}
 
 #[mod_api::horizon_part]
 impl ItemPart for Tablet {
@@ -2370,7 +2483,7 @@ impl ItemPart for Tablet {
             return Some(InteractionResult::Consume);
         };
         ensure_restored(host, event.player, "tablet opened");
-        table::open(host, event.player, Some(event.hand));
+        table::open(host, event.player, Some(event.hand), self.arcane);
         Some(InteractionResult::SuccessServer)
     }
 }
@@ -2618,7 +2731,10 @@ fn take_block(
     if !level.remove_block(host, at, false) {
         return false;
     }
-    for drop in found {
+    let found = found
+        .into_iter()
+        .map(|drop| (drop, at.map(|v| f64::from(v) + 0.5)));
+    for (drop, _) in collection::collect(player.uuid(), tool, found) {
         add_drop(&*host, drops, drop);
     }
     true
@@ -2802,6 +2918,49 @@ fn play_at(host: &mut dyn ServerHost, level: LevelRef, at: [i32; 3], sound: &str
     let [x, y, z] = at;
     let at = [f64::from(x) + 0.5, f64::from(y) + 0.5, f64::from(z) + 0.5];
     let _ = level.play_sound(host, sound, at, SoundSource::Blocks, 1.0, 1.0);
+}
+
+/// A player who breaks the table or the chest gets it back, as its loot table says. Horizon
+/// rolled no drop for the chest on the barrel template (0.4.3), so the mod adds the block's
+/// item when the drops lack it, and logs what it found.
+fn own_drops(level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) {
+    if event.cancelled {
+        return;
+    }
+    if event.breaker.is_none() {
+        storage::drops(level, event);
+        return;
+    }
+    let Some(block) = level.state_block(event.state) else {
+        return;
+    };
+    let Some((id, item)) = BLOCK_ITEMS
+        .get()
+        .and_then(|items| items.iter().find(|(id, _)| id == block))
+    else {
+        return;
+    };
+    let has = event.drops.iter().any(|drop| drop.stack.item() == *item);
+    log_later(
+        ConsoleLevel::Info,
+        format!(
+            "{id} broken: {} drops, own item {}",
+            event.drops.len(),
+            if has { "present" } else { "missing, added" }
+        ),
+    );
+    if !has {
+        let pos = event.pos;
+        let at = [
+            f64::from(pos.x) + 0.5,
+            f64::from(pos.y) + 0.5,
+            f64::from(pos.z) + 0.5,
+        ];
+        event
+            .drops
+            .push(ItemDrop::new(ItemStack::of(*item), at, [0.0, 0.2, 0.0], 10));
+    }
+    storage::drops(level, event);
 }
 
 /// The damage types of the game's `minecraft:is_fire` tag.
@@ -3269,12 +3428,14 @@ impl Hooks for Mod {
     }
 
     fn register(&self, registrar: &mut dyn Registrar, _cx: &RegistrationContext) {
-        let table = registrar.block_key(&format!("{NS}:transmutation_table"));
-        registrar.block_part(table, TableBlock);
+        for (arcane, kind) in [(false, ""), (true, "arcane_")] {
+            let table = registrar.block_key(&format!("{NS}:{kind}transmutation_table"));
+            registrar.block_part(table, TableBlock { arcane });
+            let tablet = registrar.item_key(&format!("{NS}:{kind}transmutation_tablet"));
+            registrar.item_part(tablet, Tablet { arcane });
+        }
         let stone = registrar.item_key(&format!("{NS}:philosophers_stone"));
         registrar.item_part(stone, PhilosophersStone);
-        let tablet = registrar.item_key(&format!("{NS}:transmutation_tablet"));
-        registrar.item_part(tablet, Tablet);
         bags::register(registrar);
         rings::register(registrar);
         let mut hitters = Vec::new();
@@ -3295,25 +3456,26 @@ impl Hooks for Mod {
         settings::register(registrar);
         randomizer::register(registrar);
         covalence::register(registrar);
-        for second in [false, true] {
-            let (name, slots) = if second {
-                ("condenser_mk2", 2 * CONDENSER_HALF)
-            } else {
-                ("condenser_mk1", CONDENSER_SLOTS)
-            };
-            let storage: Vec<usize> = (0..slots).collect();
-            let (inputs, outputs) = if second {
-                let (inputs, outputs) = storage.split_at(CONDENSER_HALF);
+        for kind in &CONDENSERS {
+            let storage: Vec<usize> = (0..kind.all_slots()).collect();
+            let (inputs, outputs) = if kind.split {
+                let (inputs, outputs) = storage.split_at(kind.slots);
                 (inputs.to_vec(), outputs.to_vec())
             } else {
                 (storage.clone(), storage.clone())
             };
-            registrar.menu_part(&format!("{NS}:{name}"), CondenserMenu { second });
-            let part = Condenser { second };
-            register_machine(registrar, name, storage, inputs, outputs, part);
+            registrar.menu_part(&format!("{NS}:{}", kind.name), CondenserMenu(kind));
+            register_machine(
+                registrar,
+                kind.name,
+                storage,
+                inputs,
+                outputs,
+                Condenser(kind),
+            );
         }
         table::register(registrar);
-        for tier in &collector::COLLECTORS {
+        for tier in collector::COLLECTORS.iter().chain(&collector::EXPANDED) {
             let slots: Vec<usize> = (0..tier.inputs + 2).collect();
             // Hoppers fill the storage and only take the upgraded fuel.
             let (inputs, output) = (slots[..tier.inputs].to_vec(), vec![tier.inputs + 1]);
@@ -3326,6 +3488,19 @@ impl Hooks for Mod {
             let part = Relay(tier);
             register_machine(registrar, tier.name, slots.clone(), slots, Vec::new(), part);
         }
+        expansion::register(registrar);
+        endless::register(registrar);
+        sharing::register(registrar);
+        upgrader::register(registrar);
+        vault::register(registrar);
+        books::register(registrar);
+        flower::register(registrar);
+        link::register(registrar);
+        storage::register(registrar);
+        pipe::register(registrar);
+        refinery::register(registrar);
+        interface::register(registrar);
+        grid::register(registrar);
         let chest = registrar.block_key(&format!("{NS}:alchemical_chest"));
         let _ = BLOCK_ITEMS.set(
             [
@@ -3347,11 +3522,12 @@ impl Hooks for Mod {
                 torch::NAME,
                 torch::WALL,
             ]
-            .iter()
+            .into_iter()
+            .chain(expansion::blocks())
             .map(|name| {
                 let id = format!("{NS}:{name}");
                 // A torch on a wall gives the only torch there is.
-                let item = if *name == torch::WALL {
+                let item = if name == torch::WALL {
                     torch::NAME
                 } else {
                     name
@@ -3388,6 +3564,8 @@ impl Hooks for Mod {
             |message, _| receive_values(message),
         );
         let _ = SEND_VALUES.set(token);
+        lock::register(&mut view);
+        books::register_messages(&mut view);
         let key = view
             .play_to_server_typed::<StoneKey>(PayloadId(format!("{NS}:stone_key")), receive_key);
         let _ = SEND_KEY.set(key);
@@ -3560,42 +3738,9 @@ impl Hooks for Mod {
         );
     }
 
-    /// A player who breaks the table or the chest gets it back, as its loot table says. Horizon
-    /// rolled no drop for the chest on the barrel template (0.4.3), so the mod adds the block's
-    /// item when the drops lack it, and logs what it found.
     fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow {
-        if event.breaker.is_none() || event.cancelled {
-            return Flow::Continue;
-        }
-        let Some(block) = level.state_block(event.state) else {
-            return Flow::Continue;
-        };
-        let Some((id, item)) = BLOCK_ITEMS
-            .get()
-            .and_then(|items| items.iter().find(|(id, _)| id == block))
-        else {
-            return Flow::Continue;
-        };
-        let has = event.drops.iter().any(|drop| drop.stack.item() == *item);
-        log_later(
-            ConsoleLevel::Info,
-            format!(
-                "{id} broken: {} drops, own item {}",
-                event.drops.len(),
-                if has { "present" } else { "missing, added" }
-            ),
-        );
-        if !has {
-            let pos = event.pos;
-            let at = [
-                f64::from(pos.x) + 0.5,
-                f64::from(pos.y) + 0.5,
-                f64::from(pos.z) + 0.5,
-            ];
-            event
-                .drops
-                .push(ItemDrop::new(ItemStack::of(*item), at, [0.0, 0.2, 0.0], 10));
-        }
+        own_drops(level, event);
+        collection::drops(event);
         Flow::Continue
     }
 
@@ -3650,7 +3795,10 @@ impl Hooks for Mod {
         if matches!(event.phase, ServerTickPhase::ServerTickStart { .. }) {
             SERVER_TICKS.fetch_add(1, Ordering::Relaxed);
             rings::tick(host);
+            flower::tick(host);
+            endless::tick(host, SERVER_TICKS.load(Ordering::Relaxed));
         }
+        collection::tick(host);
         flush_log(&*host);
         run_jobs(host);
         track_player_armor(&*host);
@@ -3672,7 +3820,20 @@ impl Hooks for Mod {
         }
     }
 
-    fn player_logged_out(&self, _host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+    fn block_step_on(&self, event: &mut BlockStepOnEvent<'_>) {
+        flower::stepped(event);
+    }
+
+    fn server_stopping(&self, host: &mut dyn ServerHost, _event: &mut ServerStoppingEvent) {
+        flower::pay(host);
+        collection::tick(host);
+        endless::tick(host, 0);
+    }
+
+    fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        flower::pay(host);
+        collection::tick(host);
+        endless::tick(host, 0);
         if let Ok(mut checked) = CHECKED.lock() {
             checked.remove(&event.player);
         }
@@ -3699,7 +3860,15 @@ impl Hooks for Mod {
         set_worn(event.entity, worn & !place.bits() | on);
     }
 
-    fn use_item_on_block(&self, host: HostSide<'_>, event: &mut UseItemOnBlockEvent<'_>) -> Flow {
+    fn use_item_on_block(
+        &self,
+        mut host: HostSide<'_>,
+        event: &mut UseItemOnBlockEvent<'_>,
+    ) -> Flow {
+        if let Some(result) = grid::click(host.reborrow(), event) {
+            *event.cancellation_result = result;
+            return Flow::Cancel;
+        }
         if let HostSide::Client(host) = host
             && pedestal::foreseen(&*host, event)
         {
@@ -3817,7 +3986,15 @@ impl Hooks for Mod {
         }
         facts::forget_all();
         flow::forget_all();
+        flower::forget_all();
+        link::forget_all();
+        grid::forget_all();
+        pipe::forget_all();
+        interface::forget_all();
         table::forget_all();
+        books::forget_all();
+        endless::forget_all();
+        collection::forget_all();
     }
 
     fn render_level_stage(&self, host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>) {
@@ -3827,6 +4004,34 @@ impl Hooks for Mod {
                 .then(|| f64::from(CLIENT_TICKS.load(Ordering::Relaxed)) / 7.0);
             draw_preview(event.draw, pulse);
         }
+    }
+
+    fn register_gui_layers(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut RegisterGuiLayersEvent<'_>,
+    ) {
+        event.layers.push(display::layer());
+    }
+
+    fn gui_layer_draw(&self, host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>) {
+        display::draw(host, event);
+    }
+
+    fn can_eat_with_player(
+        &self,
+        host: &dyn Host,
+        event: &mut CanEatWithPlayerEvent<'_>,
+    ) -> Option<bool> {
+        endless::may_eat(host, event)
+    }
+
+    fn living_entity_use_item_finish(
+        &self,
+        host: HostSide<'_>,
+        event: &mut LivingEntityUseItemFinishEvent<'_>,
+    ) {
+        endless::eaten(host, event);
     }
 
     fn render_gui_post(&self, _host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
@@ -3859,6 +4064,7 @@ impl Hooks for Mod {
         trail::forget_paths();
         nova::forget_shown();
         lids::forget_shown();
+        display::forget();
         // What the next world's player knows, and what things are worth there, is their own.
         if let Ok(mut known) = CLIENT_KNOWLEDGE.write() {
             *known = None;
@@ -3925,8 +4131,7 @@ impl Hooks for Mod {
             event.lines.push((line, u32::MAX));
         }
         if let Some(max) = klein::capacity(event.stack.item()) {
-            let max = Text::literal(rules::group_digits(max));
-            let line = Text::translate(format!("{NS}.horizon.klein.max"), vec![max]);
+            let line = Text::translate(format!("{NS}.horizon.klein.max"), vec![emc_text(max)]);
             event.lines.push((plain("gray", line), u32::MAX));
         }
         if let Some(kept) = stones::kept(event.stack) {
@@ -3996,6 +4201,20 @@ impl Hooks for Mod {
         }
         gem_armor::tooltip(host, event.stack, event.lines);
         pedestal::tooltip(&id, event.lines, settings::on(host, settings::PEDESTAL));
+        expansion::tooltip(&id, event.stack.count(), event.lines);
+        storage::tooltip(event.stack, event.lines);
+        endless::tooltip(&id, event.stack, event.lines);
+        sharing::tooltip(&id, event.stack, event.lines);
+        books::tooltip(&id, event.stack, event.lines);
+        vault::tooltip(&id, event.lines);
+        upgrader::tooltip(&id, event.lines);
+        lock::tooltip(event.stack, event.lines);
+        let key = host
+            .mod_key(NS, "extra_function")
+            .map(|(key, _)| Text::literal(rules::key_label(&key)))
+            .unwrap_or_else(|| Text::literal("C"));
+        collection::tooltip(event.stack, key, event.lines);
+        pipe::tooltip(&id, event.stack, event.lines);
         held::tooltip(host, event);
         let Some(one) = one_value(host, &client_value, event.stack) else {
             return;
@@ -4016,7 +4235,7 @@ impl Hooks for Mod {
                 u32::MAX,
             ));
             if star > 0 {
-                let amount = plain("white", Text::literal(rules::group_digits(star)));
+                let amount = plain("white", emc_text(star));
                 let line = Text::translate(format!("emc.{NS}.stored"), vec![amount]);
                 event.lines.push((plain("yellow", line), u32::MAX));
             }
@@ -4076,7 +4295,10 @@ impl Hooks for Mod {
         update_preview(&*host);
         nova::client_tick();
         held::client_tick(&*host);
+        lock::client_tick(host);
+        books::client_tick(host);
         let tick = CLIENT_TICKS.fetch_add(1, Ordering::Relaxed);
+        display::client_tick(tick);
         // An open table shows what changed at once.
         if tick.is_multiple_of(10) || table::on_screen(&*host) {
             read_knowledge(host);
@@ -4091,6 +4313,11 @@ impl Hooks for Mod {
     ) {
         table::render_foreground(host, event);
         held::draw(event);
+        lock::draw(host, event);
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        books::draw(host, event);
     }
 
     fn screen_mouse_button_pressed_pre(
@@ -4098,6 +4325,9 @@ impl Hooks for Mod {
         host: &dyn ClientHost,
         event: &mut ScreenMouseButtonPressedPreEvent<'_>,
     ) -> Flow {
+        if lock::pressed(host, event) || books::pressed(host, event) {
+            return Flow::Cancel;
+        }
         held::pressed(host, event.modifiers & 1 != 0);
         table::mouse_pressed(host, event)
     }
@@ -4121,9 +4351,12 @@ impl Hooks for Mod {
 
     fn screen_mouse_scrolled_pre(
         &self,
-        _host: &dyn ClientHost,
+        host: &dyn ClientHost,
         event: &mut ScreenMouseScrolledPreEvent<'_>,
     ) -> Flow {
+        if books::scrolled(host, event) {
+            return Flow::Cancel;
+        }
         table::scrolled(event)
     }
 
@@ -4132,6 +4365,9 @@ impl Hooks for Mod {
         host: &dyn ClientHost,
         event: &mut ScreenKeyPressedPreEvent<'_>,
     ) -> Flow {
+        if books::key_pressed(host, event) {
+            return Flow::Cancel;
+        }
         held::begin(held::Act::Key);
         table::key_pressed(host, event)
     }
@@ -4141,6 +4377,9 @@ impl Hooks for Mod {
         host: &dyn ClientHost,
         event: &mut ScreenCharTypedPreEvent<'_>,
     ) -> Flow {
+        if books::char_typed(host, event) {
+            return Flow::Cancel;
+        }
         table::char_typed(host, event)
     }
 
@@ -4150,6 +4389,7 @@ impl Hooks for Mod {
         event: &mut PrepareItemCraftResultEvent<'_>,
     ) {
         klein::crafting(event);
+        storage::crafting(event);
     }
 
     fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent) {
@@ -4170,6 +4410,33 @@ impl Hooks for Mod {
 #[cfg(test)]
 mod data_tests {
     use super::*;
+
+    /// The game does not start with a part attached twice to a block, and one attached to a block
+    /// entity is attached to its block too.
+    #[test]
+    fn no_part_is_attached_to_a_block_and_to_its_block_entity() {
+        let part = |text: &str| -> String {
+            let name = text.trim_start().chars();
+            name.take_while(|c| c.is_alphanumeric()).collect()
+        };
+        let mut entities = 0;
+        for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/src")).unwrap() {
+            let path = file.unwrap().path();
+            let code = std::fs::read_to_string(&path).unwrap();
+            let blocks: Vec<String> = code
+                .split("registrar.block_part(")
+                .skip(1)
+                .filter_map(|call| Some(part(call.split_once(',')?.1)))
+                .filter(|name| !name.is_empty())
+                .collect();
+            for (of, _) in code.match_indices("impl BlockEntityPart for ") {
+                let name = part(&code[of + "impl BlockEntityPart for ".len()..]);
+                entities += usize::from(!name.is_empty());
+                assert!(!blocks.contains(&name), "{name} in {}", path.display());
+            }
+        }
+        assert!(entities >= 9, "{entities}");
+    }
 
     #[test]
     fn everything_is_unlearned_in_a_new_world() {
@@ -4292,5 +4559,6 @@ mod data_tests {
             assert_eq!(data_emc(&data), emc);
         }
         assert_eq!(condenser_data(None, 0)[0], 0);
+        assert_eq!(data_emc(&condenser_data(None, u64::MAX)), (1 << 60) - 1);
     }
 }

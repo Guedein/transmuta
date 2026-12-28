@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "transmuta:magenta_compressed_collector",
+    "L": "transmuta:magenta_emc_link",
+    "R": "transmuta:magenta_relay"
+  },
+  "pattern": [
+    "CLC",
+    "RRR",
+    "RRR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:magenta_power_flower"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "template": "minecraft:barrel",
+  "properties": {
+    "hardness": 10.0,
+    "explosion_resistance": 3600000.0,
+    "requires_tool": true,
+    "occludes": false,
+    "sounds": "minecraft:stone"
+  },
+  "shapes": {
+    "default": [
+      [
+        0.0625,
+        0,
+        0.0625,
+        0.9375,
+        0.875,
+        0.9375
+      ]
+    ]
+  },
+  "item": true
+}

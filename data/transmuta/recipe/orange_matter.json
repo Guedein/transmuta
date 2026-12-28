@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:orange_matter",
+  "key": {
+    "F": "transmuta:yellow_fuel",
+    "M": "transmuta:yellow_matter"
+  },
+  "pattern": [
+    "FMF",
+    "FMF",
+    "FMF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:orange_matter"
+  }
+}

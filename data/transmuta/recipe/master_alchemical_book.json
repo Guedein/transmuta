@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "O": "transmuta:colossal_star_omega",
+    "E": "transmuta:colossal_star_ein",
+    "B": "transmuta:advanced_alchemical_book"
+  },
+  "pattern": [
+    "EOE",
+    "OBO",
+    "EOE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:master_alchemical_book"
+  }
+}

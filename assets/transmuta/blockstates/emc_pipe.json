@@ -1,0 +1,115 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "transmuta:block/emc_pipe_core"
+      }
+    },
+    {
+      "when": {
+        "down": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "down": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "north": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting"
+      }
+    },
+    {
+      "when": {
+        "south": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "east": "connected"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "extracting"
+      },
+      "apply": {
+        "model": "transmuta:block/emc_pipe_extracting",
+        "y": 90
+      }
+    }
+  ]
+}

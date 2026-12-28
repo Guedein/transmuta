@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "advanced_alchemical_chest",
+  "key": {
+    "D": "transmuta:dark_matter",
+    "L": "transmuta:low_covalence_dust",
+    "M": "transmuta:medium_covalence_dust",
+    "H": "transmuta:high_covalence_dust",
+    "B": "transmuta:lime_alchemical_bag"
+  },
+  "pattern": [
+    "DLD",
+    "MBM",
+    "HLH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:lime_advanced_alchemical_chest"
+  }
+}

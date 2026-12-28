@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "transmuta:cyan_matter_block"
+  ],
+  "result": {
+    "count": 4,
+    "id": "transmuta:cyan_matter"
+  }
+}

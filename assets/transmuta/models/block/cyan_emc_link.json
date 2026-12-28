@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "transmuta:block/cyan_emc_link"
+  }
+}

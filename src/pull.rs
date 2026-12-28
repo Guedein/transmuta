@@ -72,13 +72,19 @@ pub fn touches(player: [[f64; 3]; 2], item: [[f64; 3]; 2], velocity: [f64; 3]) -
     })
 }
 
+/// The EMC of a block of aeternalis fuel. What is worth more is a treasure rather than a fuel: it
+/// burns last, and never where the EMC left over would be lost.
+pub const TREASURE: u64 = 73_728;
+
 /// The fuel to burn for `need` EMC, from `(slot, count, value of one)` in the inventory's order
-/// (`EMCHelper.consumePlayerFuel`): how many of each slot, and the EMC they give. None when
-/// there is not enough.
+/// (`EMCHelper.consumePlayerFuel`), the treasures last and the least first: how many of each slot,
+/// and the EMC they give. None when there is not enough.
 pub fn burn(need: u64, fuels: &[(u32, u32, u64)]) -> Option<(Vec<(u32, u32)>, u64)> {
+    let mut fuels = fuels.to_vec();
+    fuels.sort_by_key(|(_, _, value)| (*value).max(TREASURE));
     let mut taken = Vec::new();
     let mut got = 0u64;
-    for &(slot, count, value) in fuels {
+    for (slot, count, value) in fuels {
         if got >= need {
             break;
         }
@@ -273,6 +279,16 @@ mod tests {
         assert_eq!(burn(32, &mixed), Some((vec![(0, 1), (4, 3)], 34)));
         assert_eq!(burn(32, &[(0, 3, 10)]), None);
         assert_eq!(burn(32, &[]), None);
+    }
+
+    #[test]
+    fn a_treasure_burns_only_when_nothing_else_does() {
+        let (pink, violet) = ((0, 2, 131_072), (1, 2, 2_097_152));
+        let (block, coal) = ((2, 1, TREASURE), (3, 5, 128));
+        let all = [violet, pink, block, coal];
+        assert_eq!(burn(64, &all), Some((vec![(2, 1)], TREASURE)));
+        assert_eq!(burn(64, &[violet, pink, coal]), Some((vec![(3, 1)], 128)));
+        assert_eq!(burn(64, &[violet, pink]), Some((vec![(0, 1)], 131_072)));
     }
 
     #[test]

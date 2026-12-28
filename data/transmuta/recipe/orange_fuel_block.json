@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel",
+    "transmuta:orange_fuel"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:orange_fuel_block"
+  }
+}

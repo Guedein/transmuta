@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_components": {
+      "conditions": {
+        "items": [
+          {
+            "items": "transmuta:gargantuan_star_zwei"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "transmuta:gargantuan_star_drei"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_components"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "transmuta:gargantuan_star_drei"
+    ]
+  }
+}

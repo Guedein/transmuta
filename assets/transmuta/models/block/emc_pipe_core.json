@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "transmuta:block/emc_pipe",
+    "end": "transmuta:block/emc_pipe_extracting",
+    "particle": "transmuta:block/emc_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        },
+        "south": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            0.375,
+            0.125,
+            5.125,
+            3.875
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glowstone",
+    "A": "transmuta:aeternalis_fuel_block",
+    "S": "#c:glass_blocks",
+    "F": "minecraft:furnace"
+  },
+  "pattern": [
+    "GSG",
+    "GAG",
+    "GFG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:basic_collector"
+  }
+}

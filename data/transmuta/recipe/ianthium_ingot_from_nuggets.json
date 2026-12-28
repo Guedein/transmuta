@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "ianthium_ingot",
+  "key": {
+    "#": "#c:nuggets/ianthium"
+  },
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:ianthium_ingot"
+  }
+}

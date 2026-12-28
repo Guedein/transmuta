@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "transmuta:fading_matter",
+  "key": {
+    "F": "transmuta:white_fuel",
+    "M": "transmuta:white_matter"
+  },
+  "pattern": [
+    "FMF",
+    "FMF",
+    "FMF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "transmuta:fading_matter"
+  }
+}

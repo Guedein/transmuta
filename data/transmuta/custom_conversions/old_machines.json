@@ -1,0 +1,87 @@
+{
+  "comment": "The Energy Collectors and Anti-Matter Relays MK1 to MK3 of older worlds, which can't be made any more, are worth the one that replaces them.",
+  "groups": {
+    "collectors": {
+      "comment": "One for one.",
+      "conversions": [
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:basic_collector"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:collector_mk1"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:dark_collector"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:collector_mk2"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:red_collector"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:collector_mk3"
+          }
+        }
+      ]
+    },
+    "relays": {
+      "comment": "One for one.",
+      "conversions": [
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:basic_relay"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:relay_mk1"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:dark_relay"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:relay_mk2"
+          }
+        },
+        {
+          "ingredients": [
+            {
+              "type": "transmuta:item",
+              "id": "transmuta:red_relay"
+            }
+          ],
+          "output": {
+            "type": "transmuta:item",
+            "id": "transmuta:relay_mk3"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "transmuta:block/violet_fuel_block"
+    }
+  }
+}
